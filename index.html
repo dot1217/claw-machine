@@ -342,6 +342,11 @@
     background:linear-gradient(180deg,#ffe680,#ffb03d);
     box-shadow:0 0 18px rgba(255,190,70,.65);
   }
+  #refill.cool{
+    color:#d6ccf5; border-color:rgba(160,200,255,.35);
+    background:linear-gradient(180deg,rgba(120,150,220,.24),rgba(70,90,150,.12));
+    filter:saturate(.7) brightness(.92);
+  }
   #refill.pulse{animation:pulse .5s ease 2}
   @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 
@@ -830,7 +835,7 @@
   </div>
 
   <div class="bottom">
-    <button class="mini" id="refill">🪙 무료 충전 +5</button>
+    <button class="mini" id="refill">🪙 무료 충전 +10</button>
     <button class="mini" id="book">📖 도감</button>
     <button class="mini" id="updates">📰 업데이트</button>
   </div>
@@ -1007,6 +1012,7 @@
           <label class="switch-row"><input type="checkbox" id="infCoinChk"><span>♾️ 무한 코인 (코인이 줄어들지 않아)</span></label>
           <div class="srow"><label>1회 플레이 소모 코인</label><input type="number" id="costPerPlayIn" min="1" max="100" step="1" class="num-in"><span class="unit">코인</span></div>
           <div class="srow"><label>무료 충전량 <small>🪙 무료 충전 버튼을 누르면 늘어나는 양</small></label><input type="number" id="refillAmountIn" min="1" max="100" step="1" class="num-in"><span class="unit">코인</span></div>
+          <div class="srow"><label>무료 충전 쿨타임 <small>충전 후 다음 충전까지 기다리는 시간 (초 · 120 = 2분, 0 = 쿨타임 없음)</small></label><input type="number" id="refillCooldownIn" min="0" max="3600" step="1" class="num-in"><span class="unit">초</span></div>
         </div>
         <div class="abox">
           <div class="abox-title">📊 기록 관리</div>
@@ -1325,7 +1331,7 @@
     coins: 5, score: 0,
     collection: {}, keyCollection: {}, goods: {},
     muted: false, mode: 'plush',
-    freePlays: 0, freeUntil: 0
+    freePlays: 0, freeUntil: 0, refillReadyAt: 0
   };
 
   var adminCfg = null;
@@ -1338,7 +1344,8 @@
       pin: DEFAULT_PIN,
       appVersion: 'v2.0',
       costPerPlay: 1,
-      refillAmount: 5,
+      refillAmount: 10,
+      refillCooldownSec: 120,
       infiniteCoins: false,
       strength: {
         plush: Object.assign(clone(PRESETS.plush.normal), { preset:'normal' }),
@@ -1393,7 +1400,15 @@
     if(!Array.isArray(adminCfg.updates)) adminCfg.updates = [];
     if(typeof adminCfg.appVersion !== 'string') adminCfg.appVersion = 'v2.0';
     if(typeof adminCfg.costPerPlay !== 'number' || adminCfg.costPerPlay < 1) adminCfg.costPerPlay = 1;
-    if(typeof adminCfg.refillAmount !== 'number' || adminCfg.refillAmount < 1) adminCfg.refillAmount = 5;
+    if(typeof adminCfg.refillAmount !== 'number' || adminCfg.refillAmount < 1) adminCfg.refillAmount = 10;
+    if(typeof adminCfg.refillCooldownSec !== 'number' || !isFinite(adminCfg.refillCooldownSec) || adminCfg.refillCooldownSec < 0) adminCfg.refillCooldownSec = 120;
+    adminCfg.refillCooldownSec = Math.max(0, Math.min(3600, Math.round(adminCfg.refillCooldownSec)));
+    adminCfg.refillAmount = Math.max(1, Math.min(100, Math.round(adminCfg.refillAmount)));
+    /* 2026-12-28: 무료 충전 +5 → +10 · 쿨타임 2분. 예전에 저장된 기본값(5)은 한 번만 새 기본값으로 옮겨요 */
+    if(!adminCfg.refillV2){
+      if(adminCfg.refillAmount === 5) adminCfg.refillAmount = 10;
+      adminCfg.refillV2 = true;
+    }
     adminCfg.infiniteCoins = !!adminCfg.infiniteCoins;
   }
   function saveAdmin(){
@@ -1428,6 +1443,7 @@
           state.mode = d.mode === 'key' ? 'key' : 'plush';
           state.freePlays = Math.max(0, Math.floor(Number(d.freePlays) || 0));
           state.freeUntil = Math.max(0, Math.floor(Number(d.freeUntil) || 0));
+          state.refillReadyAt = Math.max(0, Math.floor(Number(d.refillReadyAt) || 0));
         }
       }catch(e){}
     } else {
@@ -1441,7 +1457,8 @@
           coins: state.coins, score: state.score,
           collection: state.collection, keyCollection: state.keyCollection, goods: state.goods,
           muted: state.muted, mode: state.mode,
-          freePlays: state.freePlays || 0, freeUntil: state.freeUntil || 0
+          freePlays: state.freePlays || 0, freeUntil: state.freeUntil || 0,
+          refillReadyAt: state.refillReadyAt || 0
         }));
       }catch(e){}
     }
@@ -3782,14 +3799,39 @@
   function updateHud(){
     scoreEl.textContent = state.score.toLocaleString('ko-KR');
     coinEl.textContent = adminCfg && adminCfg.infiniteCoins ? '∞' : state.coins;
-    refillBtn.classList.toggle('hot', !adminCfg.infiniteCoins && state.coins < Math.max(1, adminCfg.costPerPlay | 0));
+    refillBtn.classList.toggle('hot', refillCooldownLeftMs() <= 0 && !adminCfg.infiniteCoins && state.coins < Math.max(1, adminCfg.costPerPlay | 0));
     var mult = abuse.jackpot > 1 ? abuse.jackpot : 0;
     if(mult){ jpBadge.textContent = '×' + mult; jpBadge.classList.add('on'); }
     else jpBadge.classList.remove('on');
     if(typeof updateAbuseTags === 'function') updateAbuseTags();
   }
+  function refillCooldownLeftMs(){
+    var until = Number(state.refillReadyAt) || 0;
+    return until > Date.now() ? (until - Date.now()) : 0;
+  }
+  function fmtCooldown(ms){
+    var s = Math.max(0, Math.ceil(ms / 1000));
+    var m = Math.floor(s / 60), r = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+  }
+  function fmtCooldownSec(sec){
+    sec = Math.max(0, Math.round(Number(sec) || 0));
+    if(sec >= 60 && sec % 60 === 0) return (sec / 60) + '분';
+    return sec + '초';
+  }
+  var refillLabelTxt = '';
   function updateRefillLabel(){
-    refillBtn.textContent = '🪙 무료 충전 +' + Math.max(1, adminCfg.refillAmount | 0);
+    if(!adminCfg) return;
+    var amt = Math.max(1, adminCfg.refillAmount | 0);
+    var left = refillCooldownLeftMs();
+    var cooling = left > 0;
+    var txt = cooling ? ('⏳ 무료 충전 ' + fmtCooldown(left)) : ('🪙 무료 충전 +' + amt);
+    if(txt !== refillLabelTxt){ refillLabelTxt = txt; refillBtn.textContent = txt; }
+    if(refillBtn.classList.contains('cool') !== cooling){
+      refillBtn.classList.toggle('cool', cooling);
+      refillBtn.setAttribute('aria-disabled', cooling ? 'true' : 'false');
+      if(!cooling) refillBtn.classList.toggle('hot', !adminCfg.infiniteCoins && state.coins < Math.max(1, adminCfg.costPerPlay | 0));
+    }
   }
 
   var toastTimer = null;
@@ -4273,6 +4315,7 @@
       if(gb) list.push('🍀 확률 부스트 ×' + Math.max(gb.plush, gb.key) + ' ' + Math.ceil((gb.until - Date.now()) / 1000) + 's');
     }
     if(typeof updateFreeBadge === 'function') updateFreeBadge();
+    if(typeof updateRefillLabel === 'function') updateRefillLabel();
     var html = '';
     for(var i=0;i<list.length;i++){
       html += '<span class="atag' + (list[i].indexOf('레이브') >= 0 ? ' rave' : '') + '">' + list[i] + '</span>';
@@ -4437,7 +4480,7 @@
   }
   function queueEconomyGlobal(){
     if(typeof CLAW_GLOBAL !== 'undefined') CLAW_GLOBAL.queueState({
-      economy: { costPerPlay: adminCfg.costPerPlay, refillAmount: adminCfg.refillAmount, infiniteCoins: adminCfg.infiniteCoins }
+      economy: { costPerPlay: adminCfg.costPerPlay, refillAmount: adminCfg.refillAmount, refillCooldownSec: adminCfg.refillCooldownSec, infiniteCoins: adminCfg.infiniteCoins }
     });
   }
 
@@ -4504,6 +4547,7 @@
   var infCoinChk = document.getElementById('infCoinChk');
   var costPerPlayIn = document.getElementById('costPerPlayIn');
   var refillAmountIn = document.getElementById('refillAmountIn');
+  var refillCooldownIn = document.getElementById('refillCooldownIn');
 
   function syncCoinsUI(){
     adminCoinsVal.textContent = state.coins.toLocaleString('ko-KR');
@@ -4512,6 +4556,7 @@
     infCoinChk.checked = adminCfg.infiniteCoins;
     costPerPlayIn.value = adminCfg.costPerPlay;
     refillAmountIn.value = adminCfg.refillAmount;
+    if(refillCooldownIn) refillCooldownIn.value = adminCfg.refillCooldownSec;
     updateRefillLabel();
   }
 
@@ -4541,8 +4586,13 @@
     saveAdmin(); syncCoinsUI(); updateHud(); queueEconomyGlobal();
   });
   refillAmountIn.addEventListener('change', function(){
-    adminCfg.refillAmount = Math.max(1, Math.min(100, parseInt(this.value, 10) || 5));
-    saveAdmin(); syncCoinsUI(); queueEconomyGlobal();
+    adminCfg.refillAmount = Math.max(1, Math.min(100, parseInt(this.value, 10) || 10));
+    saveAdmin(); syncCoinsUI(); updateRefillLabel(); queueEconomyGlobal();
+  });
+  if(refillCooldownIn) refillCooldownIn.addEventListener('change', function(){
+    var v = parseInt(this.value, 10);
+    adminCfg.refillCooldownSec = isFinite(v) ? Math.max(0, Math.min(3600, v)) : 120;
+    saveAdmin(); syncCoinsUI(); updateRefillLabel(); queueEconomyGlobal();
   });
   document.getElementById('scoreZeroBtn').addEventListener('click', function(){
     state.score = 0; store.save(); updateHud(); toast('점수 0으로 초기화', 1000);
@@ -4807,7 +4857,7 @@
       syncStrengthUI(); syncCoinsUI(); renderWeights(); renderUpdList(); buildBook(); refreshBook(); updateHud(); renderUpdates();
       if(typeof CLAW_GLOBAL !== 'undefined') CLAW_GLOBAL.queueState({
         strength: adminCfg.strength, physics: adminCfg.physics,
-        economy: { costPerPlay: adminCfg.costPerPlay, refillAmount: adminCfg.refillAmount, infiniteCoins: adminCfg.infiniteCoins },
+        economy: { costPerPlay: adminCfg.costPerPlay, refillAmount: adminCfg.refillAmount, refillCooldownSec: adminCfg.refillCooldownSec, infiniteCoins: adminCfg.infiniteCoins },
         weights: adminCfg.weights, custom_keys: adminCfg.customKeys,
         notice: adminCfg.notice, updates: adminCfg.updates, app_version: adminCfg.appVersion
       });
@@ -4826,6 +4876,10 @@
     ['plush','key'].forEach(function(m){ if(!adminCfg.strength[m]) adminCfg.strength[m] = Object.assign(clone(PRESETS[m].normal), { preset:'normal' }); });
     if(!isPlainObj(adminCfg.notice)) adminCfg.notice = { on:false, text:'' };
     if(!Array.isArray(adminCfg.updates)) adminCfg.updates = [];
+    if(typeof adminCfg.refillAmount !== 'number' || adminCfg.refillAmount < 1) adminCfg.refillAmount = 10;
+    if(typeof adminCfg.refillCooldownSec !== 'number' || !isFinite(adminCfg.refillCooldownSec) || adminCfg.refillCooldownSec < 0) adminCfg.refillCooldownSec = 120;
+    adminCfg.refillCooldownSec = Math.max(0, Math.min(3600, Math.round(adminCfg.refillCooldownSec)));
+    adminCfg.refillV2 = true;
   }
   var resetArmed = false, resetArmT = null;
   document.getElementById('resetAllBtn').addEventListener('click', function(){
@@ -4841,7 +4895,7 @@
     clearTimeout(resetArmT);
     btn.textContent = '전체 초기화 (한 번 더 누르면 실행)';
     try{ localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(ADMIN_KEY); localStorage.removeItem(LEGACY_KEY); }catch(e){}
-    state = { coins:5, score:0, collection:{}, keyCollection:{}, goods:{}, muted:false, mode:'plush', freePlays:0, freeUntil:0 };
+    state = { coins:5, score:0, collection:{}, keyCollection:{}, goods:{}, muted:false, mode:'plush', freePlays:0, freeUntil:0, refillReadyAt:0 };
     loadAdmin();
     clearAbuse();
     applyModeChrome(); applyNotice(); applyVersion(); updateRefillLabel();
@@ -5123,12 +5177,21 @@
 
   refillBtn.addEventListener('click', function(){
     Sound.unlock();
+    var left = refillCooldownLeftMs();
+    if(left > 0){
+      toast('⏳ 무료 충전은 ' + fmtCooldown(left) + ' 뒤에 다시 할 수 있어!', 1600);
+      updateRefillLabel();
+      return;
+    }
     var amt = Math.max(1, adminCfg.refillAmount | 0);
+    var cd = Math.max(0, Math.min(3600, Math.round(Number(adminCfg.refillCooldownSec) || 0)));
     state.coins += amt;
+    state.refillReadyAt = cd > 0 ? (Date.now() + cd * 1000) : 0;
     store.save();
     updateHud();
+    updateRefillLabel();
     Sound.coin();
-    toast('코인 +' + amt + ' 충전 완료! 🪙');
+    toast('코인 +' + amt + ' 충전 완료! 🪙' + (cd > 0 ? (' (' + fmtCooldownSec(cd) + ' 뒤에 또 충전 가능)') : ''), 1800);
   });
 
   muteBtn.addEventListener('click', function(){
@@ -5498,6 +5561,7 @@
         if(isPlainObj(row.economy)){
           if(typeof row.economy.costPerPlay === 'number' && isFinite(row.economy.costPerPlay)) adminCfg.costPerPlay = clamp(Math.round(row.economy.costPerPlay), 1, 100);
           if(typeof row.economy.refillAmount === 'number' && isFinite(row.economy.refillAmount)) adminCfg.refillAmount = clamp(Math.round(row.economy.refillAmount), 1, 100);
+          if(typeof row.economy.refillCooldownSec === 'number' && isFinite(row.economy.refillCooldownSec)) adminCfg.refillCooldownSec = clamp(Math.round(row.economy.refillCooldownSec), 0, 3600);
           if(typeof row.economy.infiniteCoins === 'boolean') adminCfg.infiniteCoins = row.economy.infiniteCoins;
           changed = true;
         }
