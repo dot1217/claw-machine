@@ -675,6 +675,71 @@
   .up-row .ur-meta{font-size:10px; color:#8f82b8; font-weight:700}
   .up-row button{padding:4px 9px; border-radius:8px; border:1px solid rgba(255,140,170,.5); background:rgba(255,80,120,.3); color:#ffe1e8; font-size:11px; cursor:pointer}
 
+  /* ---------- global (전섭) badge / free badge / notices / fx ---------- */
+  .global-badge{
+    position:absolute; left:8px; top:8px; z-index:4; display:inline-flex; align-items:center; gap:4px;
+    padding:2px 7px; border-radius:999px; border:1px solid rgba(255,255,255,.25);
+    font-family:var(--font-body); font-size:9px; font-weight:900; letter-spacing:.03em; line-height:1.25;
+    color:#ffd9a0; background:rgba(30,20,10,.4); cursor:pointer; touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent; white-space:nowrap;
+  }
+  .global-badge .gb-dot{width:6px; height:6px; border-radius:50%; background:#ffb300; box-shadow:0 0 6px #ffb300; flex:0 0 auto}
+  .global-badge.init{color:#ffd9a0; border-color:rgba(255,190,80,.45); background:rgba(60,35,10,.45)}
+  .global-badge.init .gb-dot{animation:gbBlink 1s infinite alternate}
+  .global-badge.poll{color:#aef0ff; border-color:rgba(95,224,255,.55); background:rgba(12,50,70,.5)}
+  .global-badge.poll .gb-dot{background:#5fe0ff; box-shadow:0 0 8px #5fe0ff; animation:gbBlink 1.2s infinite alternate}
+  .global-badge.on{color:#b4ffd6; border-color:rgba(90,255,170,.6); background:rgba(12,70,45,.55); box-shadow:0 0 12px rgba(77,255,158,.28)}
+  .global-badge.on .gb-dot{background:#4dff9e; box-shadow:0 0 8px #4dff9e; animation:gbBlink 1.5s infinite alternate}
+  .global-badge.off{color:#ffb1bc; border-color:rgba(255,110,130,.5); background:rgba(80,20,32,.5)}
+  .global-badge.off .gb-dot{background:#ff5f7a; box-shadow:0 0 6px #ff5f7a; animation:none}
+  @keyframes gbBlink{from{opacity:.45}to{opacity:1}}
+
+  .freebadge{
+    flex:0 0 auto; display:none; align-items:center; padding:0 8px; border-radius:11px;
+    font-size:10px; font-weight:900; color:#082015; white-space:nowrap; font-variant-numeric:tabular-nums;
+    background:linear-gradient(180deg,#c2ffdd,#4dff9e); box-shadow:0 0 12px rgba(77,255,158,.55);
+  }
+
+  #globalNotice{
+    position:fixed; left:50%; transform:translate(-50%,-16px) scale(.92); top:11%; z-index:95;
+    width:min(92vw, 420px); padding:14px 18px 15px; border-radius:18px; text-align:center; pointer-events:none;
+    opacity:0; visibility:hidden; transition:opacity .18s ease, transform .22s ease, visibility 0s linear .2s;
+    display:flex; flex-direction:column; gap:5px; align-items:center;
+  }
+  #globalNotice.show{opacity:1; visibility:visible; transform:translate(-50%,0) scale(1); transition:opacity .18s ease, transform .22s ease}
+  #globalNotice.normal{
+    color:#fff; background:linear-gradient(90deg,#2b1a5e,#3f2b8f,#2b1a5e);
+    border:2px solid rgba(150,190,255,.65); box-shadow:0 0 26px rgba(95,160,255,.5), 0 10px 24px rgba(0,0,0,.5);
+  }
+  #globalNotice.emergency{
+    color:#fff; background:linear-gradient(135deg,#ff1f5a,#c2147a,#ff3d2e);
+    border:2px solid rgba(255,255,255,.85); box-shadow:0 0 36px rgba(255,40,90,.85), 0 10px 26px rgba(0,0,0,.55);
+    animation:gnPulse .45s ease 4 alternate;
+  }
+  #globalNotice .gn-tag{font-family:var(--font-title); font-size:12px; letter-spacing:.12em; opacity:.92}
+  #globalNotice .gn-text{
+    font-family:var(--font-title); font-size:clamp(17px,4.8vw,23px); line-height:1.3; letter-spacing:.02em;
+    text-shadow:0 2px 0 rgba(0,0,0,.28); word-break:keep-all; overflow-wrap:anywhere;
+  }
+  @keyframes gnPulse{from{transform:translate(-50%,0) scale(1)}to{transform:translate(-50%,0) scale(1.045)}}
+
+  #fxRain{position:fixed; inset:0; z-index:56; pointer-events:none; overflow:hidden}
+  .fx-emoji{position:absolute; top:-36px; line-height:1; animation-name:fxEmojiFall; animation-timing-function:linear; animation-fill-mode:forwards; will-change:transform}
+  @keyframes fxEmojiFall{
+    0%{transform:translateY(0) rotate(0deg); opacity:1}
+    85%{opacity:1}
+    100%{transform:translateY(112vh) rotate(320deg); opacity:0}
+  }
+  body.fx-party .marquee{border-color:rgba(255,224,102,.9); box-shadow:0 0 30px rgba(255,140,220,.75), inset 0 0 28px rgba(120,200,255,.4); animation:fxPartyGlow .5s linear infinite alternate}
+  @keyframes fxPartyGlow{from{filter:hue-rotate(0deg) saturate(1.3)}to{filter:hue-rotate(90deg) saturate(1.45)}}
+  .app.fx-shake{animation:fxShake .22s linear infinite}
+  @keyframes fxShake{
+    0%{transform:translate(0,0) rotate(0deg)} 20%{transform:translate(-5px,3px) rotate(-.6deg)}
+    40%{transform:translate(5px,-3px) rotate(.6deg)} 60%{transform:translate(-4px,-2px) rotate(-.4deg)}
+    80%{transform:translate(4px,2px) rotate(.4deg)} 100%{transform:translate(0,0) rotate(0deg)}
+  }
+  .inline-row .unit{font-size:11px; color:#9d8bc9; font-weight:800; white-space:nowrap}
+
   /* hidden admin corner */
   #secretCorner{position:fixed; left:0; top:0; width:30px; height:30px; z-index:20; opacity:0; cursor:default}
 
@@ -711,6 +776,7 @@
     <h1 id="logoTitle">인 형 뽑 기</h1>
     <p id="logoSub">CLAW MACHINE</p>
     <span class="ver-chip" id="verChip">v2.0</span>
+    <button class="global-badge init" id="globalBadge" type="button" title="전섭(글로벌) 연결 상태 — 눌러서 자세히 보기"><i class="gb-dot"></i><span id="globalBadgeTxt">🌐 GLOBAL …</span></button>
   </header>
 
   <div class="notice-ticker" id="noticeTicker">
@@ -726,6 +792,7 @@
   <div class="hud">
     <div class="pill">⭐ <b id="score">0</b></div>
     <div class="pill coin">🪙 <b id="coins">5</b><span class="jpbadge" id="jpBadge">×3</span></div>
+    <span class="freebadge" id="freeBadge">🎟️ 무료</span>
     <button class="iconbtn" id="mute" aria-label="소리 켜기/끄기">🔊</button>
   </div>
 
@@ -772,6 +839,11 @@
 <div id="secretCorner" aria-hidden="true"></div>
 <div id="toast"></div>
 <div id="abuseBanner"></div>
+<div id="globalNotice" role="alert" aria-live="assertive" aria-hidden="true">
+  <div class="gn-tag" id="globalNoticeTag">📢 공지</div>
+  <div class="gn-text" id="globalNoticeText"></div>
+</div>
+<div id="fxRain" aria-hidden="true"></div>
 
 <!-- ===== 도감 모달 ===== -->
 <div class="modal" id="modal">
@@ -875,6 +947,7 @@
       <button class="atab on" data-atab="strength">💪 강도·물리</button>
       <button class="atab" data-atab="coins">🪙 코인</button>
       <button class="atab" data-atab="abuse">😈 어드민 어뷰즈</button>
+      <button class="atab" data-atab="global">🌐 전섭</button>
       <button class="atab" data-atab="content">📰 업데이트·공지</button>
       <button class="atab" data-atab="items">🎁 상품·확률</button>
       <button class="atab" data-atab="settings">⚙️ 설정</button>
@@ -973,6 +1046,109 @@
         </div>
       </section>
 
+      <section class="apanel" data-ap="global">
+        <div class="abox">
+          <div class="abox-title">🌐 전섭 글로벌 상태 <small>접속 중인 모든 사람에게 실시간으로 함께 적용돼요</small></div>
+          <div class="astat" id="globalPanelStatus">🌐 전섭 연결 확인 중…</div>
+          <label class="switch-row"><input type="checkbox" id="globalSyncChk" checked><span>🌐 바꾸는 설정·어뷰즈를 전섭 전체에 함께 적용</span></label>
+          <div class="ahint">끄면 이 기기에서만 적용되고 서버로 보내지 않아요. 연결되면 접속자 누구나 같은 강도·확률·공지·업데이트를 받아요.</div>
+          <div class="ahint">🔐 기본 전섭 PIN은 1217이에요. ⚙️ 설정 탭에서 바꾸면 전섭 PIN도 함께 바뀌어요.</div>
+        </div>
+
+        <div class="abox">
+          <div class="abox-title">🎯 집게 강도 전섭 적용 <small>지금 선택한 모드에 즉시 적용 — 출구 가드 높이·와리가리 민감도는 💪 강도·물리 탭 슬라이더에서 바꾸면 전섭에 바로 반영!</small></div>
+          <div class="btn-grid">
+            <button class="abtn primary" id="globalStrengthWeak">😈 전섭 약</button>
+            <button class="abtn primary" id="globalStrengthNormal">🎯 전섭 보통</button>
+            <button class="abtn primary" id="globalStrengthStrong">💪 전섭 강</button>
+          </div>
+          <div class="ahint">지금 선택한 모드: <b id="globalStrengthModeLabel">인형 뽑기</b> · 사용자 화면에는 강도 조절 UI가 없어요.</div>
+        </div>
+
+        <div class="abox">
+          <div class="abox-title">🪙 전 유저 코인 선물 <small>접속 중인 모든 유저에게 코인을 뿌려요</small></div>
+          <div class="inline-row">
+            <input type="number" id="globalGiftAmount" value="100" min="1" max="1000000" inputmode="numeric" aria-label="코인 선물 수량">
+            <button class="abtn primary" id="globalCoinGiftBtn">🪙 전섭 코인 뿌리기</button>
+            <button class="abtn" data-global-gift="10">10</button>
+            <button class="abtn" data-global-gift="50">50</button>
+            <button class="abtn" data-global-gift="500">500</button>
+          </div>
+        </div>
+
+        <div class="abox">
+          <div class="abox-title">🎟️ 무료 뽑기 <small>1회/N회 지급 또는 일정 시간 동안 전섭 무료</small></div>
+          <div class="inline-row">
+            <input type="number" id="globalFreePlays" value="1" min="1" max="999" inputmode="numeric" aria-label="무료 뽑기 횟수">
+            <span class="unit">회</span>
+            <button class="abtn" id="globalFreePlayBtn">🎟️ 무료 뽑기 지급</button>
+            <button class="abtn" id="globalFreeOneBtn">🎟️ 1회 무료</button>
+          </div>
+          <div class="inline-row">
+            <input type="number" id="globalFreeSecs" value="60" min="5" max="3600" inputmode="numeric" aria-label="무료 뽑기 시간(초)">
+            <span class="unit">초</span>
+            <button class="abtn" id="globalFreeTimeBtn">⏳ 기간 무료 뽑기</button>
+          </div>
+        </div>
+
+        <div class="abox">
+          <div class="abox-title">📢 전섭 공지 <small>2초 뒤 자동으로 닫혀요 · Enter로 바로 보내기 · 보낸 문구는 칸에 남아요</small></div>
+          <div class="inline-row">
+            <input id="globalEmergencyIn" placeholder="🚨 긴급 공지 문구">
+            <button class="abtn danger" id="globalEmergencyBtn">🚨 긴급 공지</button>
+          </div>
+          <div class="inline-row">
+            <input id="globalNormalIn" placeholder="📢 일반 공지 문구">
+            <button class="abtn" id="globalNormalBtn">📢 일반 공지</button>
+          </div>
+        </div>
+
+        <div class="abox">
+          <div class="abox-title">😈 전섭 어드민 어뷰즈 <small>접속자 전원에게 즉시 발동!</small></div>
+          <div class="abuse-grid">
+            <button class="abuse-btn" id="globalKeyRain"><b>🌧️ 황금 열쇠 폭우</b><small>전섭에 황금·비밀 열쇠 투하</small></button>
+            <button class="abuse-btn" id="globalGod"><b>⚡ 갓핸드 30초</b><small>전섭 30초 무조건 잡힘</small></button>
+            <button class="abuse-btn" id="globalRave"><b>🎆 네온 레이브</b><small>전섭 피버 모드 켜기/끄기</small></button>
+            <button class="abuse-btn" id="globalJack3"><b>💰 잭팟 ×3</b><small>전섭 코인 3배</small></button>
+            <button class="abuse-btn" id="globalJack10"><b>💎 잭팟 ×10</b><small>전섭 코인 10배</small></button>
+            <button class="abuse-btn" id="globalZeroG"><b>🪐 무중력</b><small>저중력 물리 켜기/끄기</small></button>
+            <button class="abuse-btn" id="globalSlow"><b>🐢 슬로우 모션</b><small>느린 시간 켜기/끄기</small></button>
+            <button class="abuse-btn" id="globalClearFx"><b>🧹 전섭 효과 전체 해제</b><small>모든 전섭 효과 끄기</small></button>
+          </div>
+        </div>
+
+        <div class="abox">
+          <div class="abox-title">🍀 고등급 확률 부스트 <small>에픽·전설 등급(인형: 별·유니콘 / 열쇠: 무지개·다이아·비밀) 가중치를 배수로 높여요</small></div>
+          <div class="inline-row">
+            <input type="number" id="globalBoostPlush" value="3" min="1" max="20" step="0.5" inputmode="decimal" aria-label="인형 고등급 배율">
+            <span class="unit">× 인형</span>
+            <input type="number" id="globalBoostKey" value="3" min="1" max="20" step="0.5" inputmode="decimal" aria-label="열쇠 고등급 배율">
+            <span class="unit">× 열쇠</span>
+            <input type="number" id="globalBoostSecs" value="60" min="5" max="3600" inputmode="numeric" aria-label="부스트 지속 초">
+            <span class="unit">초</span>
+            <button class="abtn primary" id="globalBoostBtn">🍀 부스트 켜기</button>
+            <button class="abtn" id="globalBoostOff">끄기</button>
+          </div>
+          <div class="ahint" id="globalBoostStatus">지금 부스트: 꺼짐</div>
+        </div>
+
+        <div class="abox">
+          <div class="abox-title">🎉 화면 효과 (전섭) <small>접속자 전원 화면에 파티·흔들림·색종이가 펑!</small></div>
+          <div class="btn-grid">
+            <button class="abtn" id="globalFxParty">🎉 파티</button>
+            <button class="abtn" id="globalFxShake">📳 화면 흔들기</button>
+            <button class="abtn" id="globalFxConfetti">🎊 색종이 폭발</button>
+          </div>
+          <div class="srow"><label>효과 지속 시간</label><input type="number" id="globalFxSecs" min="1" max="30" value="5" class="num-in"><span class="unit">초</span></div>
+        </div>
+
+        <div class="abox">
+          <div class="abox-title">♻️ 전섭 상태 초기화</div>
+          <div class="ahint">전섭 강도·확률·공지·업데이트·효과를 모두 기본값으로 되돌려요. (개인 코인·도감은 유지)</div>
+          <button class="abtn danger wide" id="globalResetBtn">전섭 상태 초기화 (한 번 더 누르면 실행)</button>
+        </div>
+      </section>
+
       <section class="apanel" data-ap="content">
         <div class="abox">
           <div class="abox-title">📰 업데이트 내역 <small>사용자 화면 📰 업데이트 버튼에서 바로 보여!</small></div>
@@ -1042,13 +1218,14 @@
           <div class="ahint">도감·코인·점수·관리자 설정이 모두 지워지고 처음 상태로 돌아가. 버튼을 두 번 눌러야 실행돼.</div>
           <button class="abtn danger wide" id="resetAllBtn">전체 초기화 (한 번 더 누르면 실행)</button>
         </div>
-        <div class="ahint">ℹ️ 이 게임은 정적 GitHub Pages(HTML)라서 설정·도감·코인은 이 브라우저의 localStorage에만 저장돼. 다른 사람 폰에 동시에 같은 어드민 어뷰즈를 보내거나 실시간 동기화하려면 Supabase 같은 서버 DB 연동이 따로 필요해.</div>
+        <div class="ahint">ℹ️ 이제 🌐 전섭(Supabase)으로 연결돼요 — 설정·강도·공지·업데이트·어드민 어뷰즈는 접속자 전체에 실시간 동기화되고, 내 코인·도감은 이 브라우저(localStorage)에 세이브돼요. 오프라인이면 localStorage로 자동 폴백!</div>
       </section>
 
     </div>
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
 <script>
 (function(){
   'use strict';
@@ -1147,7 +1324,8 @@
   var state = {
     coins: 5, score: 0,
     collection: {}, keyCollection: {}, goods: {},
-    muted: false, mode: 'plush'
+    muted: false, mode: 'plush',
+    freePlays: 0, freeUntil: 0
   };
 
   var adminCfg = null;
@@ -1248,6 +1426,8 @@
           if(isPlainObj(d.goods)) state.goods = d.goods;
           state.muted = !!d.muted;
           state.mode = d.mode === 'key' ? 'key' : 'plush';
+          state.freePlays = Math.max(0, Math.floor(Number(d.freePlays) || 0));
+          state.freeUntil = Math.max(0, Math.floor(Number(d.freeUntil) || 0));
         }
       }catch(e){}
     } else {
@@ -1260,7 +1440,8 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           coins: state.coins, score: state.score,
           collection: state.collection, keyCollection: state.keyCollection, goods: state.goods,
-          muted: state.muted, mode: state.mode
+          muted: state.muted, mode: state.mode,
+          freePlays: state.freePlays || 0, freeUntil: state.freeUntil || 0
         }));
       }catch(e){}
     }
@@ -1306,15 +1487,29 @@
     if(kind === 'plush') return BY_ID[id] || TYPES[0];
     return getTier(id);
   }
+  function effectiveWeight(mode, id, raw){
+    var v = Math.max(0, Number(raw) || 0);
+    if(v <= 0) return 0;
+    if(typeof CLAW_GLOBAL !== 'undefined' && CLAW_GLOBAL && CLAW_GLOBAL.activeBoost){
+      var b = CLAW_GLOBAL.activeBoost();
+      if(b){
+        var d = itemDef(mode, id);
+        if(d && (d.rarityKey === 'epic' || d.rarityKey === 'legend')){
+          v *= (mode === 'key' ? b.key : b.plush);
+        }
+      }
+    }
+    return v;
+  }
   function pickId(mode){
     var ids = modeIds(mode);
     var w = adminCfg.weights[mode] || {};
     var total = 0, i;
-    for(i=0;i<ids.length;i++) total += Math.max(0, Number(w[ids[i]]) || 0);
+    for(i=0;i<ids.length;i++) total += effectiveWeight(mode, ids[i], w[ids[i]]);
     if(total <= 0) return ids[0];
     var r = Math.random() * total;
     for(i=0;i<ids.length;i++){
-      r -= Math.max(0, Number(w[ids[i]]) || 0);
+      r -= effectiveWeight(mode, ids[i], w[ids[i]]);
       if(r <= 0) return ids[i];
     }
     return ids[ids.length - 1];
@@ -2615,7 +2810,10 @@
     if(phase !== 'idle' || unlock.active || pendingUnlock) return;
     if(pinOpen || adminPanelOpen) return;
     var cost = Math.max(1, adminCfg.costPerPlay | 0);
-    if(!adminCfg.infiniteCoins && state.coins < cost){
+    var freeTime = !!(state.freeUntil && Date.now() < state.freeUntil);
+    var freePlays = Math.max(0, state.freePlays | 0);
+    var freeNow = freeTime || freePlays > 0;
+    if(!adminCfg.infiniteCoins && !freeNow && state.coins < cost){
       Sound.deny();
       toast('코인이 없어! 무료 충전을 눌러줘 🪙');
       var rb = document.getElementById('refill');
@@ -2626,10 +2824,17 @@
       return;
     }
     if(!adminCfg.infiniteCoins){
-      state.coins -= cost;
-      store.save();
+      if(freeTime){
+        /* 기간 무료 뽑기 — 코인 소모 없음 */
+      } else if(freePlays > 0){
+        state.freePlays = freePlays - 1;
+        store.save();
+      } else {
+        state.coins -= cost;
+        store.save();
+      }
     }
-    updateHud();
+    updateHud(); updateFreeBadge();
     Sound.coin();
     claw.vx = 0;
     roundMode = state.mode;
@@ -4045,6 +4250,16 @@
   /* =========================================================
      16. ADMIN ABUSE FUNCTIONS
      ========================================================= */
+  function updateFreeBadge(){
+    var el = document.getElementById('freeBadge'); if(!el) return;
+    var now = Date.now();
+    var timeLeft = (state.freeUntil && state.freeUntil > now) ? Math.ceil((state.freeUntil - now) / 1000) : 0;
+    var plays = Math.max(0, state.freePlays | 0);
+    if(timeLeft > 0){ el.style.display = 'inline-flex'; el.textContent = '🎟️ 무료 ' + timeLeft + 's'; }
+    else if(plays > 0){ el.style.display = 'inline-flex'; el.textContent = '🎟️ 무료 ×' + plays; }
+    else el.style.display = 'none';
+  }
+
   function updateAbuseTags(){
     var list = [];
     var good = abuse.godUntil > nowMs();
@@ -4053,6 +4268,11 @@
     if(abuse.jackpot > 1) list.push('💰 잭팟 ×' + abuse.jackpot);
     if(abuse.zeroG) list.push('🪐 무중력');
     if(abuse.slow) list.push('🐢 슬로우');
+    if(typeof CLAW_GLOBAL !== 'undefined' && CLAW_GLOBAL && CLAW_GLOBAL.activeBoost){
+      var gb = CLAW_GLOBAL.activeBoost();
+      if(gb) list.push('🍀 확률 부스트 ×' + Math.max(gb.plush, gb.key) + ' ' + Math.ceil((gb.until - Date.now()) / 1000) + 's');
+    }
+    if(typeof updateFreeBadge === 'function') updateFreeBadge();
     var html = '';
     for(var i=0;i<list.length;i++){
       html += '<span class="atag' + (list[i].indexOf('레이브') >= 0 ? ' rave' : '') + '">' + list[i] + '</span>';
@@ -4213,6 +4433,12 @@
   function onStrengthChanged(){
     saveAdmin();
     syncStrengthUI();
+    if(typeof CLAW_GLOBAL !== 'undefined') CLAW_GLOBAL.queueState({ strength: adminCfg.strength });
+  }
+  function queueEconomyGlobal(){
+    if(typeof CLAW_GLOBAL !== 'undefined') CLAW_GLOBAL.queueState({
+      economy: { costPerPlay: adminCfg.costPerPlay, refillAmount: adminCfg.refillAmount, infiniteCoins: adminCfg.infiniteCoins }
+    });
   }
 
   document.getElementById('adminModeSeg').addEventListener('click', function(e){
@@ -4262,12 +4488,14 @@
     adminCfg.physics.swingSensitivity = Number(this.value);
     saveAdmin();
     syncStrengthUI();
+    if(typeof CLAW_GLOBAL !== 'undefined') CLAW_GLOBAL.queueState({ physics: adminCfg.physics });
   });
   slGuard.addEventListener('input', function(){
     adminCfg.physics.guardMult = Number(this.value);
     saveAdmin();
     layout();
     syncStrengthUI();
+    if(typeof CLAW_GLOBAL !== 'undefined') CLAW_GLOBAL.queueState({ physics: adminCfg.physics });
   });
 
   /* ---------- 코인 ---------- */
@@ -4306,15 +4534,15 @@
     if(isFinite(v)){ state.coins = Math.max(0, v); store.save(); updateHud(); syncCoinsUI(); }
   });
   infCoinChk.addEventListener('change', function(){
-    adminCfg.infiniteCoins = this.checked; saveAdmin(); updateHud(); syncCoinsUI();
+    adminCfg.infiniteCoins = this.checked; saveAdmin(); updateHud(); syncCoinsUI(); queueEconomyGlobal();
   });
   costPerPlayIn.addEventListener('change', function(){
     adminCfg.costPerPlay = Math.max(1, Math.min(100, parseInt(this.value, 10) || 1));
-    saveAdmin(); syncCoinsUI(); updateHud();
+    saveAdmin(); syncCoinsUI(); updateHud(); queueEconomyGlobal();
   });
   refillAmountIn.addEventListener('change', function(){
     adminCfg.refillAmount = Math.max(1, Math.min(100, parseInt(this.value, 10) || 5));
-    saveAdmin(); syncCoinsUI();
+    saveAdmin(); syncCoinsUI(); queueEconomyGlobal();
   });
   document.getElementById('scoreZeroBtn').addEventListener('click', function(){
     state.score = 0; store.save(); updateHud(); toast('점수 0으로 초기화', 1000);
@@ -4375,6 +4603,7 @@
     var date = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
     adminCfg.updates.unshift({ ver: ver, date: date, title: title || '업데이트', body: body });
     saveAdmin();
+    if(typeof CLAW_GLOBAL !== 'undefined') CLAW_GLOBAL.queueState({ updates: adminCfg.updates });
     renderUpdList();
     renderUpdates();
     document.getElementById('upTitle').value = '';
@@ -4387,18 +4616,22 @@
     var idx = Number(b.getAttribute('data-updel'));
     adminCfg.updates.splice(idx, 1);
     saveAdmin(); renderUpdList(); renderUpdates();
+    if(typeof CLAW_GLOBAL !== 'undefined') CLAW_GLOBAL.queueState({ updates: adminCfg.updates });
   });
   document.getElementById('noticeOnChk').addEventListener('change', function(){
     adminCfg.notice.on = this.checked; saveAdmin(); applyNotice();
+    if(typeof CLAW_GLOBAL !== 'undefined') CLAW_GLOBAL.queueState({ notice: adminCfg.notice });
   });
   document.getElementById('noticeSaveBtn').addEventListener('click', function(){
     adminCfg.notice.text = document.getElementById('noticeTextIn').value.trim();
     saveAdmin(); applyNotice();
+    if(typeof CLAW_GLOBAL !== 'undefined') CLAW_GLOBAL.queueState({ notice: adminCfg.notice });
     toast('📌 공지 저장 완료', 1000);
   });
   document.getElementById('appVerSaveBtn').addEventListener('click', function(){
     var v = document.getElementById('appVerIn').value.trim() || 'v2.0';
     adminCfg.appVersion = v; saveAdmin(); applyVersion();
+    if(typeof CLAW_GLOBAL !== 'undefined') CLAW_GLOBAL.queueState({ app_version: v });
     toast('버전명 저장: ' + v, 1000);
   });
 
@@ -4463,6 +4696,7 @@
     var v = Number(t.value);
     adminCfg.weights[wm][id] = v;
     saveAdmin();
+    if(typeof CLAW_GLOBAL !== 'undefined') CLAW_GLOBAL.queueState({ weights: adminCfg.weights });
     /* 같은 목록의 % 표시만 다시 계산 */
     var container = t.closest('.wlist');
     if(container){
@@ -4486,6 +4720,7 @@
     adminCfg.customKeys.push({ id: id, name: name, color: color, points: points, weight: weight });
     adminCfg.weights.key[id] = weight;
     saveAdmin();
+    if(typeof CLAW_GLOBAL !== 'undefined') CLAW_GLOBAL.queueState({ custom_keys: adminCfg.customKeys, weights: adminCfg.weights });
     document.getElementById('ckName').value = '';
     renderWeights();
     buildBook();
@@ -4500,6 +4735,7 @@
     delete adminCfg.weights.key[id];
     for(var i=items.length-1;i>=0;i--) if(items[i].kind === 'key' && items[i].type === id) items.splice(i, 1);
     saveAdmin();
+    if(typeof CLAW_GLOBAL !== 'undefined') CLAW_GLOBAL.queueState({ custom_keys: adminCfg.customKeys, weights: adminCfg.weights });
     renderWeights();
     buildBook();
     refreshBook();
@@ -4509,6 +4745,7 @@
     KEY_TIERS.forEach(function(t){ adminCfg.weights.key[t.id] = t.weight; });
     adminCfg.customKeys.forEach(function(c){ adminCfg.weights.key[c.id] = c.weight || 1; });
     saveAdmin(); renderWeights();
+    if(typeof CLAW_GLOBAL !== 'undefined') CLAW_GLOBAL.queueState({ weights: adminCfg.weights });
     toast('가중치 기본값 복원 완료', 1000);
   });
 
@@ -4516,9 +4753,19 @@
   document.getElementById('pinSaveBtn').addEventListener('click', function(){
     var v = document.getElementById('newPinIn').value.trim();
     if(!/^\d{4}$/.test(v)){ toast('PIN은 숫자 4자리로 정해 줘', 1400); return; }
+    var oldPin = adminCfg.pin;
     adminCfg.pin = v; saveAdmin();
     document.getElementById('newPinIn').value = '';
-    toast('🔐 관리자 PIN 변경 완료!', 1200);
+    if(typeof CLAW_GLOBAL !== 'undefined'){
+      CLAW_GLOBAL.pin = v;
+      CLAW_GLOBAL.changePin(oldPin, v).then(function(r){
+        if(r && r.ok){ CLAW_GLOBAL.verified = true; CLAW_GLOBAL.refreshPanel(); toast('🔐 관리자 PIN 변경 완료! 전섭 PIN도 함께 바꼈어요', 1500); }
+        else if(r && (r.error === 'bad_pin' || r.error === 'locked')){ toast('🔐 이 기기 PIN은 바꿨어요. 전섭 PIN은 서버와 달라 못 바꿨어요', 2000); }
+        else { toast('🔐 관리자 PIN 변경 완료! (오프라인 — 전섭 PIN은 그대로)', 1500); }
+      });
+    } else {
+      toast('🔐 관리자 PIN 변경 완료!', 1200);
+    }
   });
   document.getElementById('exportBtn').addEventListener('click', function(){
     document.getElementById('ioBox').value = JSON.stringify(adminCfg, null, 2);
@@ -4558,6 +4805,12 @@
       saveAdmin();
       layout(); applyModeChrome(); applyNotice(); applyVersion(); updateRefillLabel();
       syncStrengthUI(); syncCoinsUI(); renderWeights(); renderUpdList(); buildBook(); refreshBook(); updateHud(); renderUpdates();
+      if(typeof CLAW_GLOBAL !== 'undefined') CLAW_GLOBAL.queueState({
+        strength: adminCfg.strength, physics: adminCfg.physics,
+        economy: { costPerPlay: adminCfg.costPerPlay, refillAmount: adminCfg.refillAmount, infiniteCoins: adminCfg.infiniteCoins },
+        weights: adminCfg.weights, custom_keys: adminCfg.customKeys,
+        notice: adminCfg.notice, updates: adminCfg.updates, app_version: adminCfg.appVersion
+      });
       toast('✅ 설정 불러오기 완료!', 1300);
     }catch(e){ toast('JSON을 읽지 못했어: ' + e.message, 1800); }
   });
@@ -4588,13 +4841,14 @@
     clearTimeout(resetArmT);
     btn.textContent = '전체 초기화 (한 번 더 누르면 실행)';
     try{ localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(ADMIN_KEY); localStorage.removeItem(LEGACY_KEY); }catch(e){}
-    state = { coins:5, score:0, collection:{}, keyCollection:{}, goods:{}, muted:false, mode:'plush' };
+    state = { coins:5, score:0, collection:{}, keyCollection:{}, goods:{}, muted:false, mode:'plush', freePlays:0, freeUntil:0 };
     loadAdmin();
     clearAbuse();
     applyModeChrome(); applyNotice(); applyVersion(); updateRefillLabel();
     Sound.setMuted(false); muteBtn.textContent = '🔊';
     syncStrengthUI(); syncCoinsUI(); renderWeights(); renderUpdList(); buildBook();
     spawnInitial(); layout(); refreshBook(); updateHud(); renderUpdates();
+    if(typeof CLAW_GLOBAL !== 'undefined' && CLAW_GLOBAL.mode === 'cloud') CLAW_GLOBAL.pullState(true);
     toast('🧹 전체 초기화 완료!', 1400);
   });
 
@@ -4623,6 +4877,7 @@
     document.getElementById('noticeTextIn').value = adminCfg.notice.text || '';
     document.getElementById('appVerIn').value = adminCfg.appVersion || 'v2.0';
     updateAbuseTags();
+    if(typeof CLAW_GLOBAL !== 'undefined') CLAW_GLOBAL.refreshPanel();
     setAdminTab(adminTab || 'strength');
   }
   function closeAdminPanel(lock){
@@ -4670,24 +4925,41 @@
     renderPinDots();
     if(pinBuf.length === 4) setTimeout(checkPin, 140);
   }
+  function pinFail(){
+    pinMsg.textContent = 'PIN이 맞지 않아! 다시 입력해 줘';
+    pinCard.classList.remove('shake');
+    void pinCard.offsetWidth;
+    pinCard.classList.add('shake');
+    Sound.deny();
+    pinBuf = '';
+    renderPinDots();
+  }
+  function grantAdmin(pin){
+    pinOpen = false;
+    pinModal.classList.remove('open');
+    adminUnlocked = true;
+    pinBuf = '';
+    if(typeof CLAW_GLOBAL !== 'undefined'){
+      CLAW_GLOBAL.pin = String(pin || '');
+      if(CLAW_GLOBAL.mode === 'cloud'){
+        CLAW_GLOBAL.verifyAdmin(CLAW_GLOBAL.pin).then(function(){ CLAW_GLOBAL.refreshPanel(); });
+      }
+    }
+    openAdminPanel();
+    Sound.coin();
+  }
   function checkPin(){
     if(pinBuf.length !== 4) return;
-    if(pinBuf === adminCfg.pin){
-      pinOpen = false;
-      pinModal.classList.remove('open');
-      adminUnlocked = true;
-      pinBuf = '';
-      openAdminPanel();
-      Sound.coin();
-    } else {
-      pinMsg.textContent = 'PIN이 맞지 않아! 다시 입력해 줘';
-      pinCard.classList.remove('shake');
-      void pinCard.offsetWidth;
-      pinCard.classList.add('shake');
-      Sound.deny();
-      pinBuf = '';
-      renderPinDots();
+    var entered = pinBuf;
+    if(entered === adminCfg.pin){ grantAdmin(entered); return; }
+    if(typeof CLAW_GLOBAL !== 'undefined' && CLAW_GLOBAL.mode === 'cloud' && CLAW_GLOBAL.db){
+      CLAW_GLOBAL.verifyAdmin(entered).then(function(ok){
+        if(ok){ adminCfg.pin = entered; saveAdmin(); if(pinOpen) grantAdmin(entered); }
+        else if(pinOpen){ pinFail(); }
+      });
+      return;
     }
+    pinFail();
   }
   document.getElementById('pinPad').addEventListener('click', function(e){
     var b = e.target.closest('.pin-key'); if(!b) return;
@@ -4923,7 +5195,788 @@
   });
 
   /* =========================================================
-     20. BOOT
+     20. GLOBAL (전섭) — Supabase 실시간 동기화
+     ---------------------------------------------------------
+     - 전섭 상태: claw_global_state (단일 행 id=1)
+     - 이벤트 로그: claw_global_events (event_id로 중복 수령 방지)
+     - 관리자 PIN RPC: claw_verify_admin / claw_admin_set_pin /
+       claw_admin_set_state / claw_admin_push_event
+     - anon(publishable) key만 사용하고 쓰기는 RPC(관리자 PIN 검증)로만 해요.
+     - Supabase가 없거나 오프라인이어도 localStorage로 조용히 폴백!
+     ========================================================= */
+  var SUPABASE_CLAW = {
+    url: 'https://kruxvsfevskdtrlxjoir.supabase.co',
+    key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtydXh2c2ZldnNrZHRybHhqb2lyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNjkxMDEsImV4cCI6MjExMTc0NTEwMX0.I1FhVsaq5x1XgMPF07yqZiq9BPHXOjd4wfzHV5VfTVE'
+  };
+  var GLOBAL_SEEN_KEY = 'claw_global_seen_v1';
+  var GLOBAL_NOTICE_SEEN_KEY = 'claw_global_notice_seen_v1';
+  var GLOBAL_EVENT_LS = 'claw_global_local_event_v1';
+  var GLOBAL_SYNC_KEY = 'claw_global_sync_on_v1';
+  var GLOBAL_BACKFILL_HOURS = 2;
+
+  function clawSupabaseConfig(){
+    var cfg = { url: SUPABASE_CLAW.url, key: SUPABASE_CLAW.key };
+    try{
+      if(window.CLAW_SUPABASE === false) return { url: '', key: '' };
+      var o = window.CLAW_SUPABASE;
+      if(o && o.url && o.key) cfg = { url: String(o.url), key: String(o.key) };
+    }catch(e){}
+    try{
+      var raw = localStorage.getItem('claw_supabase_v1');
+      if(raw){ var o2 = JSON.parse(raw); if(o2 && o2.url && o2.key) cfg = { url: String(o2.url), key: String(o2.key) }; }
+    }catch(e){}
+    return cfg;
+  }
+
+  function normalizeStrengthCfg(mode, src){
+    var base = (PRESETS[mode] && PRESETS[mode].normal) ? clone(PRESETS[mode].normal) : {};
+    var out = Object.assign(base, { preset: (src && typeof src.preset === 'string') ? src.preset.slice(0, 12) : 'custom' });
+    var numKeys = ['base','errK','diffK','min','max','tension','grip','wobble','swing','lift','slipLo','slipHi'];
+    for(var i=0;i<numKeys.length;i++){
+      var k = numKeys[i];
+      if(src && typeof src[k] === 'number' && isFinite(src[k])) out[k] = src[k];
+    }
+    return out;
+  }
+  function sanitizeCustomKeys(arr){
+    var out = [];
+    if(!Array.isArray(arr)) return out;
+    for(var i=0;i<arr.length && out.length<20;i++){
+      var c = arr[i]; if(!isPlainObj(c)) continue;
+      var id = String(c.id || '').slice(0, 40);
+      var name = String(c.name || '').trim().slice(0, 30);
+      if(!id || !name) continue;
+      var color = /^#[0-9a-fA-F]{3,8}$/.test(String(c.color || '')) ? String(c.color) : '#b06bff';
+      out.push({ id:id, name:name, color:color, points: clamp(Math.round(Number(c.points) || 300), 10, 100000), weight: clamp(Number(c.weight) || 1, 0, 100) });
+    }
+    return out;
+  }
+  function sanitizeUpdates(arr){
+    var out = [];
+    if(!Array.isArray(arr)) return out;
+    for(var i=0;i<arr.length && out.length<30;i++){
+      var u = arr[i]; if(!isPlainObj(u)) continue;
+      out.push({
+        ver: String(u.ver || 'v?').slice(0, 20),
+        date: String(u.date || '').slice(0, 20),
+        title: String(u.title || '').slice(0, 120),
+        body: String(u.body || '').slice(0, 1200)
+      });
+    }
+    return out;
+  }
+
+  var CLAW_GLOBAL = {
+    db: null, mode: 'init', sqlNeeded: false, verified: false, pin: '',
+    channel: null, channelReady: false, lastChannelAttempt: 0, connecting: false,
+    retryTimer: null, pollTimer: null, revision: 0, lastEventRowId: 0,
+    seen: {}, noticeSeen: {}, noticeTimer: null, partyTimer: null, partyInterval: null, shakeTimer: null,
+    effects: {}, boost: null, syncOn: true, pendingPatch: null, pendingTimer: null,
+    badge: 'init', _lastFail: '', _lastFailAt: 0,
+
+    init: function(){
+      var self = this;
+      try{
+        var s = localStorage.getItem(GLOBAL_SEEN_KEY);
+        if(s){ var arr = JSON.parse(s); if(arr && arr.forEach) arr.forEach(function(x){ self.seen[String(x)] = 1; }); }
+      }catch(e){}
+      try{
+        var s2 = localStorage.getItem(GLOBAL_NOTICE_SEEN_KEY);
+        if(s2){ var arr2 = JSON.parse(s2); if(arr2 && arr2.forEach) arr2.forEach(function(x){ self.noticeSeen[String(x)] = 1; }); }
+      }catch(e){}
+      try{ var sy = localStorage.getItem(GLOBAL_SYNC_KEY); if(sy === '0') this.syncOn = false; }catch(e){}
+      var chk = document.getElementById('globalSyncChk'); if(chk) chk.checked = this.syncOn;
+      var bd = document.getElementById('globalBadge');
+      if(bd) bd.addEventListener('click', function(){ Sound.unlock(); toast(CLAW_GLOBAL.statusText(), 2400); });
+      window.addEventListener('storage', function(ev){
+        if(ev.key === GLOBAL_EVENT_LS && ev.newValue){
+          try{ var o = JSON.parse(ev.newValue); if(o && o.kind) CLAW_GLOBAL.applyGlobal(o.kind, o.payload || {}, { fromTab:true }); }catch(e){}
+        }
+        if(ev.key === GLOBAL_SEEN_KEY && ev.newValue){
+          try{ var a = JSON.parse(ev.newValue); if(a && a.forEach) a.forEach(function(x){ CLAW_GLOBAL.seen[String(x)] = 1; }); }catch(e){}
+        }
+      });
+      window.addEventListener('online', function(){ if(CLAW_GLOBAL.mode !== 'cloud') CLAW_GLOBAL.connect(); });
+      document.addEventListener('visibilitychange', function(){ if(!document.hidden && CLAW_GLOBAL.mode === 'cloud') CLAW_GLOBAL.poll(); });
+      this.setBadge('init');
+      this.refreshPanel();
+      this.connect();
+      if(this.pollTimer) clearInterval(this.pollTimer);
+      this.pollTimer = setInterval(function(){ self.poll(); }, 4000);
+    },
+
+    saveSeen: function(){
+      try{ localStorage.setItem(GLOBAL_SEEN_KEY, JSON.stringify(Object.keys(this.seen).slice(-160))); }catch(e){}
+    },
+    saveNoticeSeen: function(){
+      try{ localStorage.setItem(GLOBAL_NOTICE_SEEN_KEY, JSON.stringify(Object.keys(this.noticeSeen).slice(-80))); }catch(e){}
+    },
+
+    statusText: function(){
+      if(this.mode === 'cloud'){
+        if(this.channelReady) return '🌐 전섭 실시간 연결됨 (Supabase Realtime)' + (this.verified ? ' · 관리자 인증됨' : '');
+        return '🌐 전섭 동기화 연결됨 (4초 폴링)' + (this.verified ? ' · 관리자 인증됨' : '');
+      }
+      if(this.sqlNeeded) return '⚠️ Supabase 테이블이 아직 없어요 — supabase_claw_global.sql을 SQL Editor에서 실행하면 전섭 라이브 ON! (지금은 오프라인 모드)';
+      if(this.mode === 'init') return '🌐 전섭 연결 확인 중…';
+      return '📴 오프라인 모드 — 이 기기에만 적용돼요';
+    },
+
+    setBadge: function(st){
+      this.badge = st;
+      var el = document.getElementById('globalBadge');
+      var tx = document.getElementById('globalBadgeTxt');
+      if(!el || !tx) return;
+      el.classList.remove('on', 'poll', 'off', 'init');
+      el.classList.add(st);
+      tx.textContent = st === 'off' ? '🌐 GLOBAL OFF' : (st === 'init' ? '🌐 GLOBAL …' : '🌐 GLOBAL');
+      el.setAttribute('title', this.statusText());
+    },
+
+    connect: function(){
+      var self = this;
+      if(this.connecting || this.mode === 'cloud') return;
+      var cfg = clawSupabaseConfig();
+      if(!cfg.url || !cfg.key || !(window.supabase && window.supabase.createClient)){
+        this.mode = 'local'; this.setBadge('off'); this.refreshPanel(); return;
+      }
+      this.connecting = true;
+      try{
+        if(!this.db){
+          this.db = window.supabase.createClient(cfg.url, cfg.key, {
+            auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+          });
+        }
+        this.db.from('claw_global_state').select('*').eq('id', 1).maybeSingle().then(function(res){
+          var data = res && res.data, error = res && res.error;
+          self.connecting = false;
+          if(error){
+            var missing = error.code === 'PGRST205' || error.code === '42P01' || /Could not find the table|does not exist/i.test(error.message || '');
+            self.sqlNeeded = missing; self.mode = 'local';
+            self.setBadge('off'); self.refreshPanel();
+            if(!missing) self.scheduleRetry();
+            return;
+          }
+          self.sqlNeeded = false; self.mode = 'cloud';
+          self.setBadge('poll');
+          if(data) self.applyStateRow(data, { force: true });
+          self.backfillEvents().then(function(){
+            self.subscribe();
+            self.setBadge(self.channelReady ? 'on' : 'poll');
+            self.refreshPanel();
+          });
+        }).catch(function(){
+          self.connecting = false; self.mode = 'local'; self.setBadge('off'); self.refreshPanel(); self.scheduleRetry();
+        });
+      }catch(e){
+        this.connecting = false; this.mode = 'local'; this.setBadge('off'); this.refreshPanel(); this.scheduleRetry();
+      }
+    },
+
+    scheduleRetry: function(){
+      var self = this;
+      clearTimeout(this.retryTimer);
+      this.retryTimer = setTimeout(function(){ if(self.mode !== 'cloud') self.connect(); }, 45000);
+    },
+
+    subscribe: function(){
+      if(this.channel || !this.db) return;
+      if(window.CLAW_DISABLE_REALTIME){ this.channelReady = false; return; }
+      var self = this;
+      this.lastChannelAttempt = Date.now();
+      try{
+        var ch = this.db.channel('claw_global_v1');
+        ch.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'claw_global_events' }, function(payload){
+          if(payload && payload.new) self.onEventRow(payload.new, {});
+        });
+        ch.on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'claw_global_state' }, function(payload){
+          if(payload && payload.new) self.applyStateRow(payload.new, {});
+        });
+        ch.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'claw_global_state' }, function(payload){
+          if(payload && payload.new) self.applyStateRow(payload.new, {});
+        });
+        this.channel = ch.subscribe(function(status){
+          if(status === 'SUBSCRIBED'){
+            self.channelReady = true; self.setBadge('on'); self.refreshPanel();
+            self.backfillEvents();
+            self.pullState(false);
+          } else if(status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED'){
+            self.channelReady = false;
+            if(self.mode === 'cloud') self.setBadge('poll');
+          }
+        });
+      }catch(e){ this.channelReady = false; }
+    },
+
+    resubscribe: function(){
+      if(!this.db || this.mode !== 'cloud' || window.CLAW_DISABLE_REALTIME) return;
+      var self = this;
+      try{
+        if(this.channel){
+          var old = this.channel; this.channel = null;
+          if(this.db.removeChannel){ this.db.removeChannel(old).catch(function(){}); }
+        }
+      }catch(e){ this.channel = null; }
+      this.channelReady = false;
+      this.subscribe();
+    },
+
+    backfillEvents: function(){
+      var self = this;
+      if(!this.db || this.mode !== 'cloud') return Promise.resolve();
+      var since = new Date(Date.now() - GLOBAL_BACKFILL_HOURS * 3600 * 1000).toISOString();
+      return this.db.from('claw_global_events').select('*').gte('created_at', since).order('id', { ascending: true }).limit(120).then(function(res){
+        if(res && !res.error && Array.isArray(res.data)){
+          res.data.forEach(function(row){ self.onEventRow(row, { backfill: true }); });
+        }
+      }).catch(function(){});
+    },
+
+    pullState: function(force){
+      var self = this;
+      if(this.mode !== 'cloud' || !this.db) return;
+      this.db.from('claw_global_state').select('*').eq('id', 1).maybeSingle().then(function(res){
+        if(res && !res.error && res.data) self.applyStateRow(res.data, force ? { force: true } : {});
+      }).catch(function(){});
+    },
+
+    poll: function(){
+      if(this.mode !== 'cloud' || !this.db) return;
+      this.pullState(false);
+      var self = this;
+      var q;
+      if(this.lastEventRowId > 0){
+        q = this.db.from('claw_global_events').select('*').gt('id', this.lastEventRowId).order('id', { ascending: true }).limit(50);
+      } else {
+        var since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+        q = this.db.from('claw_global_events').select('*').gte('created_at', since).order('id', { ascending: true }).limit(50);
+      }
+      q.then(function(res){
+        if(res && !res.error && Array.isArray(res.data)){
+          res.data.forEach(function(row){ self.onEventRow(row, {}); });
+        }
+      }).catch(function(){});
+      if(!this.channelReady && Date.now() - this.lastChannelAttempt > 20000){ this.resubscribe(); }
+      this.refreshPanel();
+    },
+
+    onEventRow: function(row, opts){
+      if(!row || !row.event_id) return;
+      var rid = Number(row.id) || 0;
+      if(rid > this.lastEventRowId) this.lastEventRowId = rid;
+      var eid = String(row.event_id);
+      if(this.seen[eid]) return;
+      this.seen[eid] = 1; this.saveSeen();
+      var payload = {};
+      try{ payload = Object.assign({}, row.payload || {}); }catch(e){}
+      if(!payload.eventId) payload.eventId = eid;
+      if(!payload.from) payload.from = row.sender || '전섭 어드민';
+      this.applyGlobal(row.kind, payload, Object.assign({}, opts || {}, { createdAt: row.created_at }));
+    },
+
+    /* 지속 상태(단일 행) 적용 — revision 이 더 높을 때만 적용해요 */
+    applyStateRow: function(row, opts){
+      if(!row) return;
+      opts = opts || {};
+      var rev = Number(row.revision) || 0;
+      if(!opts.force && rev <= this.revision) return;
+      this.revision = Math.max(this.revision, rev);
+      var changed = false;
+      var holdSettings = !opts.force && !!(this.pendingPatch || this.pendingTimer);
+      try{
+        if(!holdSettings){ /* 설정을 조절하는 중이면 내 로컬 값을 유지하고, 에코 상태로 슬라이더를 되돌리지 않아요 */
+        if(isPlainObj(row.strength)){
+          if(isPlainObj(row.strength.plush)) adminCfg.strength.plush = normalizeStrengthCfg('plush', row.strength.plush);
+          if(isPlainObj(row.strength.key)) adminCfg.strength.key = normalizeStrengthCfg('key', row.strength.key);
+          changed = true;
+        }
+        if(isPlainObj(row.physics)){
+          if(typeof row.physics.swingSensitivity === 'number' && isFinite(row.physics.swingSensitivity)) adminCfg.physics.swingSensitivity = clamp(row.physics.swingSensitivity, 0.3, 2);
+          if(typeof row.physics.guardMult === 'number' && isFinite(row.physics.guardMult)) adminCfg.physics.guardMult = clamp(row.physics.guardMult, 1.2, 3.2);
+          changed = true;
+        }
+        if(isPlainObj(row.economy)){
+          if(typeof row.economy.costPerPlay === 'number' && isFinite(row.economy.costPerPlay)) adminCfg.costPerPlay = clamp(Math.round(row.economy.costPerPlay), 1, 100);
+          if(typeof row.economy.refillAmount === 'number' && isFinite(row.economy.refillAmount)) adminCfg.refillAmount = clamp(Math.round(row.economy.refillAmount), 1, 100);
+          if(typeof row.economy.infiniteCoins === 'boolean') adminCfg.infiniteCoins = row.economy.infiniteCoins;
+          changed = true;
+        }
+        if(Array.isArray(row.custom_keys)){
+          adminCfg.customKeys = sanitizeCustomKeys(row.custom_keys);
+          changed = true;
+        }
+        if(isPlainObj(row.weights) && isPlainObj(row.weights.plush)){
+          var wp = {};
+          TYPES.forEach(function(t){ var v = row.weights.plush[t.id]; wp[t.id] = (typeof v === 'number' && isFinite(v)) ? clamp(v, 0, 100) : t.weight; });
+          adminCfg.weights.plush = wp; changed = true;
+        }
+        if(isPlainObj(row.weights) && isPlainObj(row.weights.key)){
+          var wk = {};
+          KEY_TIERS.forEach(function(t){ var v = row.weights.key[t.id]; wk[t.id] = (typeof v === 'number' && isFinite(v)) ? clamp(v, 0, 100) : t.weight; });
+          adminCfg.customKeys.forEach(function(c){ var v = row.weights.key[c.id]; wk[c.id] = (typeof v === 'number' && isFinite(v)) ? clamp(v, 0, 100) : (Number(c.weight) || 1); });
+          adminCfg.weights.key = wk; changed = true;
+        }
+        if(isPlainObj(row.notice)){
+          adminCfg.notice = { on: !!row.notice.on, text: String(row.notice.text || '').slice(0, 200) };
+          changed = true;
+        }
+        if(Array.isArray(row.updates)){
+          adminCfg.updates = sanitizeUpdates(row.updates);
+          changed = true;
+        }
+        if(typeof row.app_version === 'string' && row.app_version.trim()){
+          adminCfg.appVersion = row.app_version.trim().slice(0, 30);
+          changed = true;
+        }
+        }
+        if(changed){
+          saveAdmin();
+          this.refreshMainUI();
+        }
+        if(isPlainObj(row.effects)) this.applyEffects(row.effects, { from: 'state' });
+        if(isPlainObj(row.boost)) this.setBoost(row.boost, { silent: true });
+        if(isPlainObj(row.emergency_notice)) this.maybeShowStateNotice('emergency', row.emergency_notice);
+        if(isPlainObj(row.normal_notice)) this.maybeShowStateNotice('normal', row.normal_notice);
+      }catch(e){ console.warn('[CLAW_GLOBAL] state apply', e); }
+      this.refreshPanel();
+    },
+
+    refreshMainUI: function(){
+      try{
+        layout(); applyModeChrome(); applyNotice(); applyVersion(); updateRefillLabel();
+        syncStrengthUI(); syncCoinsUI(); renderWeights(); renderUpdList(); buildBook(); refreshBook(); updateHud(); renderUpdates(); updateAbuseTags();
+      }catch(e){ console.warn('[CLAW_GLOBAL] ui', e); }
+    },
+
+    applyEffects: function(fx, opts){
+      if(!isPlainObj(fx)) return;
+      if('godUntil' in fx){ this.effects.godUntil = Number(fx.godUntil) || 0; }
+      if('rave' in fx){ this.effects.rave = !!fx.rave; }
+      if('jackpot' in fx){ this.effects.jackpot = (fx.jackpot === 3 || fx.jackpot === 10) ? fx.jackpot : 1; }
+      if('zeroG' in fx){ this.effects.zeroG = !!fx.zeroG; }
+      if('slow' in fx){ this.effects.slow = !!fx.slow; }
+      if(fx.freeUntil){ this.effects.freeUntil = Math.max(Number(this.effects.freeUntil) || 0, Number(fx.freeUntil) || 0); }
+
+      if('godUntil' in fx){
+        var remain = (Number(fx.godUntil) || 0) - Date.now();
+        abuse.godUntil = remain > 0 ? nowMs() + Math.min(remain, 60000) : 0;
+      }
+      if('rave' in fx){
+        abuse.rave = !!fx.rave;
+        document.body.classList.toggle('rave', abuse.rave);
+        if(abuse.rave) Sound.raveStart();
+      }
+      if('jackpot' in fx){
+        abuse.jackpot = (fx.jackpot === 3 || fx.jackpot === 10) ? fx.jackpot : 1;
+        if(abuse.jackpot > 1) Sound.jackpot();
+      }
+      if('zeroG' in fx) abuse.zeroG = !!fx.zeroG;
+      if('slow' in fx) abuse.slow = !!fx.slow;
+      if(fx.freeUntil){
+        state.freeUntil = Math.max(Number(state.freeUntil) || 0, Number(fx.freeUntil) || 0);
+        store.save();
+      }
+      updateHud(); updateAbuseTags();
+    },
+
+    setBoost: function(b, opts){
+      if(!isPlainObj(b)) return;
+      var p = clamp(Number(b.plush) || 1, 1, 20);
+      var k = clamp(Number(b.key) || 1, 1, 20);
+      var until = Number(b.until) || 0;
+      if(until > Date.now() && (p > 1 || k > 1)){
+        this.boost = { plush: p, key: k, until: until };
+        if(!opts || !opts.silent) toast('🍀 고등급 확률 부스트 ON! (인형 ×' + p + ' · 열쇠 ×' + k + ')', 1700);
+      } else {
+        this.boost = null;
+      }
+      updateAbuseTags();
+      this.refreshPanel();
+    },
+
+    activeBoost: function(){
+      if(this.boost){
+        if(this.boost.until > Date.now() && (this.boost.plush > 1 || this.boost.key > 1)) return this.boost;
+        if(this.boost.until <= Date.now()) this.boost = null;
+      }
+      return null;
+    },
+
+    showNotice: function(kind, text){
+      text = String(text || '').trim();
+      if(!text) return;
+      var box = document.getElementById('globalNotice');
+      var tag = document.getElementById('globalNoticeTag');
+      var tx = document.getElementById('globalNoticeText');
+      if(!box || !tx || !tag) return;
+      box.className = 'global-notice show ' + (kind === 'emergency' ? 'emergency' : 'normal');
+      box.setAttribute('aria-hidden', 'false');
+      tag.textContent = kind === 'emergency' ? '🚨 긴급 공지' : '📢 공지';
+      tx.textContent = text;
+      clearTimeout(this.noticeTimer);
+      this.noticeTimer = setTimeout(function(){
+        box.classList.remove('show');
+        box.setAttribute('aria-hidden', 'true');
+      }, 2000);
+    },
+
+    maybeShowStateNotice: function(kind, n){
+      if(!isPlainObj(n) || !n.text) return;
+      var id = String(n.id || ((n.at || '') + ':' + n.text));
+      if(this.noticeSeen[id]) return;
+      var age = n.at ? (Date.now() - Number(n.at)) : 0;
+      if(age > 15000) return;
+      this.noticeSeen[id] = 1; this.saveNoticeSeen();
+      this.showNotice(kind, n.text);
+    },
+
+    runFx: function(type, secs){
+      secs = clamp(Number(secs) || 3, 1, 30);
+      var self = this;
+      if(type === 'shake'){
+        var app = document.getElementById('app'); if(!app) return;
+        app.classList.remove('fx-shake'); void app.offsetWidth; app.classList.add('fx-shake');
+        clearTimeout(this.shakeTimer);
+        this.shakeTimer = setTimeout(function(){ app.classList.remove('fx-shake'); }, secs * 1000);
+        Sound.abuseAlarm(); toast('📳 전섭 화면 흔들기!', 1400);
+      } else if(type === 'party'){
+        document.body.classList.add('fx-party');
+        clearInterval(this.partyInterval); clearTimeout(this.partyTimer);
+        var endAt = Date.now() + secs * 1000, n = 0;
+        this.partyInterval = setInterval(function(){
+          if(Date.now() >= endAt){ clearInterval(self.partyInterval); self.partyInterval = null; return; }
+          for(var j=0;j<3;j++) self.spawnEmoji(n++, secs);
+        }, 260);
+        for(var i=0;i<6;i++) this.spawnEmoji(i, secs);
+        this.partyTimer = setTimeout(function(){ document.body.classList.remove('fx-party'); }, secs * 1000);
+        Sound.win(); toast('🎉 전섭 파티 타임!', 1500);
+      } else {
+        for(var k=0;k<5;k++) confetti(W * (0.15 + 0.17 * k), H * 0.18, 26);
+        Sound.jackpot(); toast('🎊 색종이 폭발!', 1300);
+      }
+    },
+
+    spawnEmoji: function(i, secs){
+      var layer = document.getElementById('fxRain'); if(!layer) return;
+      var emo = ['🎉','🎊','✨','💖','⭐','🎈','🪙','🧸','⚡'][i % 9];
+      var sp = document.createElement('span');
+      sp.className = 'fx-emoji';
+      sp.textContent = emo;
+      sp.style.left = (Math.random() * 96 + 2) + 'vw';
+      sp.style.animationDuration = (1.6 + Math.random() * 1.4) + 's';
+      sp.style.animationDelay = (Math.random() * 0.6) + 's';
+      sp.style.fontSize = (18 + Math.floor(Math.random() * 16)) + 'px';
+      layer.appendChild(sp);
+      setTimeout(function(){ if(sp.parentNode) sp.parentNode.removeChild(sp); }, Math.min(secs * 1000, 3500) + 600);
+    },
+
+    applyGlobal: function(kind, p, opts){
+      p = p || {}; opts = opts || {};
+      var ageMs = opts.createdAt ? (Date.now() - new Date(opts.createdAt).getTime()) : 0;
+      try{
+        if(kind === 'coin_gift'){
+          var amt = clamp(Math.round(Number(p.amount) || 0), 1, 1000000);
+          state.coins = Math.min(999999999, state.coins + amt);
+          store.save(); updateHud(); syncCoinsUI();
+          Sound.coin(); confetti(W / 2, H * 0.25, 36);
+          toast('🪙 전섭 코인 선물 +' + amt + '!', 1800);
+        } else if(kind === 'free_play'){
+          if(opts.backfill && ageMs > 60000) return;
+          var plays = clamp(Math.round(Number(p.plays) || 0), 0, 999);
+          var secs = clamp(Math.round(Number(p.seconds) || 0), 0, 7200);
+          if(plays > 0) state.freePlays = (state.freePlays | 0) + plays;
+          if(secs > 0) state.freeUntil = Math.max(Number(state.freeUntil) || 0, Date.now() + secs * 1000);
+          if(p.until) state.freeUntil = Math.max(Number(state.freeUntil) || 0, Number(p.until) || 0);
+          store.save(); updateHud(); updateFreeBadge(); Sound.jackpot();
+          toast(secs > 0 ? ('🎟️ 지금부터 ' + secs + '초 동안 전체 무료 뽑기!') : ('🎟️ 무료 뽑기 ' + plays + '회 지급!'), 1900);
+        } else if(kind === 'notice' || kind === 'normal_notice'){
+          if(opts.backfill && ageMs > 90000) return;
+          if(p.eventId){ this.noticeSeen[String(p.eventId)] = 1; this.saveNoticeSeen(); }
+          this.showNotice(kind === 'notice' ? 'emergency' : 'normal', p.text);
+        } else if(kind === 'key_rain'){
+          if(opts.backfill && ageMs > 60000) return;
+          goldenRain();
+        } else if(kind === 'mode'){
+          if(opts.backfill) return; /* 최신 상태는 state row에서 이미 적용돼요 */
+          this.applyEffects(isPlainObj(p.effects) ? p.effects : p);
+          updateHud(); updateAbuseTags();
+        } else if(kind === 'strength_override'){
+          if(opts.backfill) return;
+          var chg = false;
+          if(isPlainObj(p.strength)){
+            if(isPlainObj(p.strength.plush)){ adminCfg.strength.plush = normalizeStrengthCfg('plush', p.strength.plush); chg = true; }
+            if(isPlainObj(p.strength.key)){ adminCfg.strength.key = normalizeStrengthCfg('key', p.strength.key); chg = true; }
+          }
+          if(isPlainObj(p.physics)){
+            if(typeof p.physics.swingSensitivity === 'number') adminCfg.physics.swingSensitivity = clamp(p.physics.swingSensitivity, 0.3, 2);
+            if(typeof p.physics.guardMult === 'number') adminCfg.physics.guardMult = clamp(p.physics.guardMult, 1.2, 3.2);
+            chg = true;
+          }
+          if(chg){ saveAdmin(); this.refreshMainUI(); toast('🎯 전섭 집게 설정이 바뀌었어!', 1500); }
+        } else if(kind === 'fx'){
+          if(opts.backfill && ageMs > 60000) return;
+          this.runFx(String(p.type || 'confetti'), Number(p.seconds) || 3);
+        } else if(kind === 'boost'){
+          if(opts.backfill) return;
+          if(isPlainObj(p.boost)) this.setBoost(p.boost);
+        } else if(kind === 'reset'){
+          if(opts.backfill) return;
+          this.doLocalReset();
+          toast('♻️ 전섭 상태가 기본값으로 초기화됐어!', 1700);
+        }
+      }catch(e){ console.warn('[CLAW_GLOBAL] apply', kind, e); }
+      this.refreshPanel();
+    },
+
+    doLocalReset: function(){
+      var pin = adminCfg.pin;
+      adminCfg = defaultAdminCfg();
+      adminCfg.pin = pin;
+      saveAdmin();
+      this.effects = {}; this.boost = null;
+      abuse.godUntil = 0; abuse.rave = false; abuse.jackpot = 1; abuse.zeroG = false; abuse.slow = false;
+      document.body.classList.remove('rave', 'fx-party');
+      var app = document.getElementById('app'); if(app) app.classList.remove('fx-shake');
+      var bn = document.getElementById('abuseBanner'); if(bn){ bn.classList.remove('show'); bn.textContent = ''; }
+      this.refreshMainUI();
+      updateHud(); updateAbuseTags();
+    },
+
+    publishFail: function(msg){
+      var now = Date.now();
+      if(this._lastFail === msg && now - this._lastFailAt < 8000) return;
+      this._lastFail = msg; this._lastFailAt = now;
+      toast('🌐 ' + msg, 2400);
+      this.refreshPanel();
+    },
+
+    /* 전섭 이벤트 발행 — 내 화면에는 먼저 적용하고 서버 RPC로 전체에 쏘아요 */
+    publish: function(kind, payload){
+      var p = Object.assign({}, payload || {});
+      if(!p.eventId) p.eventId = 'g_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      var eid = p.eventId;
+      try{ localStorage.setItem(GLOBAL_EVENT_LS, JSON.stringify({ kind: kind, payload: Object.assign({}, p, { from: '어드민' }), at: Date.now() })); }catch(e){}
+      this.seen[eid] = 1; this.saveSeen();
+      this.applyGlobal(kind, p, { local: true });
+      if(!this.syncOn) return { ok: false, error: 'off' };
+      if(this.mode !== 'cloud' || !this.db){
+        if(this.sqlNeeded) this.publishFail('전섭 테이블 미설치 — supabase_claw_global.sql 실행 후 전섭 라이브 ON!');
+        return { ok: false, error: 'local' };
+      }
+      var self = this;
+      var pin = this.pin || adminCfg.pin;
+      try{
+        this.db.rpc('claw_admin_push_event', { p_pin: String(pin), p_kind: kind, p_payload: p, p_sender: '어드민' }).then(function(res){
+          var data = res && res.data, error = res && res.error;
+          if(error){ self.publishFail('전섭 발행 실패: ' + (error.message || error.code)); return; }
+          if(data && data.ok){
+            self.verified = true;
+            if(data.revision) self.revision = Math.max(self.revision, Number(data.revision) || 0);
+            self.refreshPanel(); return;
+          }
+          var err = (data && data.error) || 'unknown';
+          if(err === 'locked') self.publishFail('전섭 관리자 PIN이 5회 틀려 60초 잠겼어요.');
+          else if(err === 'bad_pin') self.publishFail('전섭 관리자 PIN이 서버와 달라요 — 기본 1217, 바꿨다면 새 PIN으로 다시 인증해 주세요.');
+          else self.publishFail('전섭 발행 실패: ' + err);
+        }).catch(function(){ self.publishFail('전섭 네트워크 오류로 이 화면에만 적용됐어요.'); });
+      }catch(e){ this.publishFail('전섭 발행 실패'); }
+      return { ok: true, pending: true, eventId: eid };
+    },
+
+    /* 설정 변경을 전섭 상태에 저장 (연속 슬라이더 조작은 350ms 디바운스) */
+    queueState: function(patch){
+      if(!this.syncOn || !patch) return;
+      if(!this.pendingPatch) this.pendingPatch = {};
+      for(var k in patch){ if(Object.prototype.hasOwnProperty.call(patch, k)) this.pendingPatch[k] = patch[k]; }
+      var self = this;
+      clearTimeout(this.pendingTimer);
+      this.pendingTimer = setTimeout(function(){ self.flushState(); }, 350);
+    },
+
+    flushState: function(){
+      var patch = this.pendingPatch; this.pendingPatch = null;
+      clearTimeout(this.pendingTimer); this.pendingTimer = null;
+      if(!patch) return;
+      if(!this.syncOn || this.mode !== 'cloud' || !this.db) return;
+      var self = this;
+      var pin = this.pin || adminCfg.pin;
+      try{
+        this.db.rpc('claw_admin_set_state', { p_pin: String(pin), p_patch: patch, p_sender: '어드민' }).then(function(res){
+          var data = res && res.data, error = res && res.error;
+          if(error){ self.publishFail('전섭 설정 저장 실패: ' + (error.message || error.code)); return; }
+          if(data && data.ok){
+            self.verified = true;
+            if(data.revision) self.revision = Math.max(self.revision, Number(data.revision) || 0);
+            self.refreshPanel(); return;
+          }
+          var err = (data && data.error) || 'unknown';
+          if(err === 'locked') self.publishFail('전섭 관리자 PIN이 5회 틀려 60초 잠겼어요.');
+          else if(err === 'bad_pin') self.publishFail('전섭 관리자 PIN이 서버와 달라요 — 기본 1217, 바꿨다면 새 PIN으로 다시 인증해 주세요.');
+          else self.publishFail('전섭 설정 저장 실패: ' + err);
+        }).catch(function(){ self.publishFail('전섭 네트워크 오류로 이 화면에만 저장됐어요.'); });
+      }catch(e){ this.publishFail('전섭 설정 저장 실패'); }
+    },
+
+    verifyAdmin: function(pin){
+      var self = this;
+      this.pin = String(pin || '').trim();
+      if(this.mode !== 'cloud' || !this.db){ this.verified = false; this.refreshPanel(); return Promise.resolve(false); }
+      try{
+        return this.db.rpc('claw_verify_admin', { p_pin: this.pin }).then(function(res){
+          self.verified = !(res && res.error) && !!(res && res.data);
+          self.refreshPanel();
+          return self.verified;
+        }).catch(function(){ self.verified = false; self.refreshPanel(); return false; });
+      }catch(e){ this.verified = false; this.refreshPanel(); return Promise.resolve(false); }
+    },
+
+    changePin: function(oldPin, newPin){
+      var self = this;
+      if(this.mode !== 'cloud' || !this.db) return Promise.resolve({ ok: false, error: 'local' });
+      try{
+        return this.db.rpc('claw_admin_set_pin', { p_old: String(oldPin), p_new: String(newPin) }).then(function(res){
+          if(res && res.error) return { ok: false, error: res.error.message || res.error.code };
+          if(res && res.data && res.data.ok){ self.pin = String(newPin); return { ok: true }; }
+          return { ok: false, error: (res && res.data && res.data.error) || 'unknown' };
+        }).catch(function(){ return { ok: false, error: 'network' }; });
+      }catch(e){ return Promise.resolve({ ok: false, error: 'network' }); }
+    },
+
+    refreshPanel: function(){
+      var st = document.getElementById('globalPanelStatus');
+      if(st) st.textContent = this.statusText();
+      var bd = document.getElementById('globalBadge');
+      if(bd) bd.setAttribute('title', this.statusText());
+      var bs = document.getElementById('globalBoostStatus');
+      if(bs){
+        var b = this.activeBoost();
+        if(b){
+          var sec = Math.max(0, Math.ceil((b.until - Date.now()) / 1000));
+          bs.textContent = '지금 부스트: 🍀 인형 ×' + b.plush + ' · 열쇠 ×' + b.key + ' (' + sec + '초 남음)';
+        } else {
+          bs.textContent = '지금 부스트: 꺼짐';
+        }
+      }
+      var ml = document.getElementById('globalStrengthModeLabel');
+      if(ml) ml.textContent = adminMode === 'key' ? '열쇠 뽑기' : '인형 뽑기';
+      var chk = document.getElementById('globalSyncChk');
+      if(chk) chk.checked = this.syncOn;
+    }
+  };
+
+  /* ---------- 🌐 전섭 탭 UI 연결 ---------- */
+  document.getElementById('globalSyncChk').addEventListener('change', function(){
+    CLAW_GLOBAL.syncOn = this.checked;
+    try{ localStorage.setItem(GLOBAL_SYNC_KEY, CLAW_GLOBAL.syncOn ? '1' : '0'); }catch(e){}
+    toast(CLAW_GLOBAL.syncOn ? '🌐 전섭 함께 적용 ON' : '📴 이 기기에만 적용 (전섭 OFF)', 1300);
+    CLAW_GLOBAL.refreshPanel();
+  });
+  function globalStrengthPreset(preset){
+    if(!PRESETS[adminMode][preset]) return;
+    adminCfg.strength[adminMode] = Object.assign(clone(PRESETS[adminMode][preset]), { preset: preset });
+    onStrengthChanged();
+    Sound.coin();
+    toast('🎯 전섭 ' + (adminMode === 'key' ? '열쇠' : '인형') + ' 강도: ' + (preset === 'weak' ? '약' : preset === 'normal' ? '보통' : '강'), 1400);
+  }
+  document.getElementById('globalStrengthWeak').addEventListener('click', function(){ globalStrengthPreset('weak'); });
+  document.getElementById('globalStrengthNormal').addEventListener('click', function(){ globalStrengthPreset('normal'); });
+  document.getElementById('globalStrengthStrong').addEventListener('click', function(){ globalStrengthPreset('strong'); });
+  document.querySelector('[data-ap="global"]').addEventListener('click', function(e){
+    var b = e.target.closest('[data-global-gift]');
+    if(b){ document.getElementById('globalGiftAmount').value = b.getAttribute('data-global-gift'); }
+  });
+  document.getElementById('globalCoinGiftBtn').addEventListener('click', function(){
+    var amt = clamp(Math.round(Number(document.getElementById('globalGiftAmount').value) || 100), 1, 1000000);
+    Sound.coin();
+    CLAW_GLOBAL.publish('coin_gift', { amount: amt });
+  });
+  document.getElementById('globalFreePlayBtn').addEventListener('click', function(){
+    var n = clamp(Math.round(Number(document.getElementById('globalFreePlays').value) || 1), 1, 999);
+    CLAW_GLOBAL.publish('free_play', { plays: n, seconds: 0 });
+  });
+  document.getElementById('globalFreeOneBtn').addEventListener('click', function(){
+    document.getElementById('globalFreePlays').value = 1;
+    CLAW_GLOBAL.publish('free_play', { plays: 1, seconds: 0 });
+  });
+  document.getElementById('globalFreeTimeBtn').addEventListener('click', function(){
+    var s = clamp(Math.round(Number(document.getElementById('globalFreeSecs').value) || 60), 5, 7200);
+    CLAW_GLOBAL.publish('free_play', { plays: 0, seconds: s, until: Date.now() + s * 1000 });
+  });
+  function sendGlobalNotice(kind){
+    var isEm = kind === 'emergency';
+    var inp = document.getElementById(isEm ? 'globalEmergencyIn' : 'globalNormalIn');
+    var t = (inp.value || '').trim();
+    if(!t){ toast('공지 문구를 입력해 줘', 1000); return; }
+    Sound.abuseAlarm();
+    CLAW_GLOBAL.publish(isEm ? 'notice' : 'normal_notice', { text: t });
+    /* 보낸 문구는 칸에 그대로 남겨 둬요 (텍스트 유지) */
+  }
+  document.getElementById('globalEmergencyBtn').addEventListener('click', function(){ sendGlobalNotice('emergency'); });
+  document.getElementById('globalNormalBtn').addEventListener('click', function(){ sendGlobalNotice('normal'); });
+  document.getElementById('globalEmergencyIn').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); sendGlobalNotice('emergency'); } });
+  document.getElementById('globalNormalIn').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); sendGlobalNotice('normal'); } });
+  document.getElementById('globalKeyRain').addEventListener('click', function(){ CLAW_GLOBAL.publish('key_rain', {}); });
+  document.getElementById('globalGod').addEventListener('click', function(){
+    var fx = Object.assign({}, CLAW_GLOBAL.effects || {}, { godUntil: Date.now() + 30000 });
+    CLAW_GLOBAL.publish('mode', { effects: fx });
+  });
+  function toggleGlobalEffect(key){
+    var cur = !!(CLAW_GLOBAL.effects && CLAW_GLOBAL.effects[key]);
+    var p = {}; p[key] = !cur;
+    var fx = Object.assign({}, CLAW_GLOBAL.effects || {}, p);
+    CLAW_GLOBAL.publish('mode', { effects: fx });
+  }
+  document.getElementById('globalRave').addEventListener('click', function(){ toggleGlobalEffect('rave'); });
+  document.getElementById('globalZeroG').addEventListener('click', function(){ toggleGlobalEffect('zeroG'); });
+  document.getElementById('globalSlow').addEventListener('click', function(){ toggleGlobalEffect('slow'); });
+  document.getElementById('globalJack3').addEventListener('click', function(){
+    var fx = Object.assign({}, CLAW_GLOBAL.effects || {}, { jackpot: 3 });
+    CLAW_GLOBAL.publish('mode', { effects: fx });
+  });
+  document.getElementById('globalJack10').addEventListener('click', function(){
+    var fx = Object.assign({}, CLAW_GLOBAL.effects || {}, { jackpot: 10 });
+    CLAW_GLOBAL.publish('mode', { effects: fx });
+  });
+  document.getElementById('globalClearFx').addEventListener('click', function(){
+    CLAW_GLOBAL.publish('mode', { effects: { godUntil: 0, rave: false, jackpot: 1, zeroG: false, slow: false } });
+  });
+  document.getElementById('globalBoostBtn').addEventListener('click', function(){
+    var bp = clamp(Number(document.getElementById('globalBoostPlush').value) || 3, 1, 20);
+    var bk = clamp(Number(document.getElementById('globalBoostKey').value) || 3, 1, 20);
+    var secs = clamp(Math.round(Number(document.getElementById('globalBoostSecs').value) || 60), 5, 7200);
+    CLAW_GLOBAL.publish('boost', { boost: { plush: bp, key: bk, until: Date.now() + secs * 1000 } });
+  });
+  document.getElementById('globalBoostOff').addEventListener('click', function(){
+    CLAW_GLOBAL.publish('boost', { boost: { plush: 1, key: 1, until: 0 } });
+  });
+  document.getElementById('globalFxParty').addEventListener('click', function(){
+    var s = clamp(Number(document.getElementById('globalFxSecs').value) || 5, 1, 30);
+    CLAW_GLOBAL.publish('fx', { type: 'party', seconds: s });
+  });
+  document.getElementById('globalFxShake').addEventListener('click', function(){
+    var s = clamp(Number(document.getElementById('globalFxSecs').value) || 5, 1, 30);
+    CLAW_GLOBAL.publish('fx', { type: 'shake', seconds: s });
+  });
+  document.getElementById('globalFxConfetti').addEventListener('click', function(){
+    CLAW_GLOBAL.publish('fx', { type: 'confetti', seconds: 2 });
+  });
+  var gResetArmed = false, gResetT = null;
+  document.getElementById('globalResetBtn').addEventListener('click', function(){
+    var btn = this;
+    if(!gResetArmed){
+      gResetArmed = true;
+      btn.textContent = '⚠️ 한 번 더 누르면 전섭 초기화!';
+      clearTimeout(gResetT);
+      gResetT = setTimeout(function(){ gResetArmed = false; btn.textContent = '전섭 상태 초기화 (한 번 더 누르면 실행)'; }, 3000);
+      return;
+    }
+    gResetArmed = false; clearTimeout(gResetT);
+    btn.textContent = '전섭 상태 초기화 (한 번 더 누르면 실행)';
+    CLAW_GLOBAL.publish('reset', {});
+  });
+
+  /* =========================================================
+     21. BOOT
      ========================================================= */
   function boot(){
     loadAdmin();
@@ -4955,6 +6008,7 @@
     setTimeout(function(){
       toast(state.mode === 'key' ? '🔑 열쇠를 잡아 사물함을 열어봐! 조이스틱을 흔들면 와리가리!' : '조이스틱을 밀어 집게를 옮기고, 집기! 를 눌러봐 🎪', 2600);
     }, 700);
+    if(typeof CLAW_GLOBAL !== 'undefined') CLAW_GLOBAL.init();
   }
 
   /* 테스트/디버그용 읽기 전용 상태 (관리자 기능은 포함하지 않음) */
@@ -4970,7 +6024,19 @@
     get swing(){ return { angle: swing.angle, vel: swing.vel, gauge: swing.gauge, tipVx: clawTipVx(), swingLen: swingLen() }; },
     get claw(){ return { x: claw.x, y: claw.y, bobX: clawCX(), held: !!claw.held, angle: swing.angle }; },
     get bounds(){ return { wallTop: wallTop, floorY: floorY, dividerH: dividerH, baseR: baseR(), W: W, H: H, chuteC: chuteC, chuteX: chuteX, wallX: wallX, wallW: wallW, pileLeft: pileLeft, pileRight: pileRight, TOP_Y: TOP_Y }; },
-    get pendingUnlock(){ return !!pendingUnlock; }
+    get pendingUnlock(){ return !!pendingUnlock; },
+    effectiveWeight: function(mode, id){
+      var w = adminCfg.weights[mode] || {};
+      return effectiveWeight(mode, id, w[id]);
+    },
+    get global(){
+      return (typeof CLAW_GLOBAL !== 'undefined' && CLAW_GLOBAL) ? {
+        mode: CLAW_GLOBAL.mode, sqlNeeded: CLAW_GLOBAL.sqlNeeded, revision: CLAW_GLOBAL.revision,
+        verified: CLAW_GLOBAL.verified, channelReady: CLAW_GLOBAL.channelReady, syncOn: CLAW_GLOBAL.syncOn,
+        badge: CLAW_GLOBAL.badge, status: CLAW_GLOBAL.statusText(),
+        boost: CLAW_GLOBAL.boost, effects: CLAW_GLOBAL.effects
+      } : null;
+    }
   };
 
   boot();
