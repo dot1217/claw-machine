@@ -1058,7 +1058,7 @@
           <div class="astat" id="globalPanelStatus">🌐 전섭 연결 확인 중…</div>
           <label class="switch-row"><input type="checkbox" id="globalSyncChk" checked><span>🌐 바꾸는 설정·어뷰즈를 전섭 전체에 함께 적용</span></label>
           <div class="ahint">끄면 이 기기에서만 적용되고 서버로 보내지 않아요. 연결되면 접속자 누구나 같은 강도·확률·공지·업데이트를 받아요.</div>
-          <div class="ahint">🔐 기본 전섭 PIN은 1217이에요. ⚙️ 설정 탭에서 바꾸면 전섭 PIN도 함께 바뀌어요.</div>
+          <div class="ahint">🔐 전섭 관리자 PIN은 Supabase 서버에 저장돼요. ⚙️ 설정 탭에서 바꾸면 모든 기기에 함께 적용돼요. 인터넷 연결 상태에서 바꿔 줘.</div>
         </div>
 
         <div class="abox">
@@ -1207,7 +1207,7 @@
             <input id="newPinIn" inputmode="numeric" maxlength="4" placeholder="새 PIN 4자리 (숫자)">
             <button class="abtn primary" id="pinSaveBtn">PIN 변경</button>
           </div>
-          <div class="ahint">기본 PIN 힌트: 시온이 생일 4자리(MMDD). PIN은 이 브라우저에만 저장돼.</div>
+          <div class="ahint">🔐 PIN은 전섭 서버에 저장돼요. 바꾸면 모든 기기에 바로 적용되고, 인터넷 연결 상태에서 바꿔 줘.</div>
         </div>
         <div class="abox">
           <div class="abox-title">💾 설정 JSON 내보내기 / 불러오기</div>
@@ -1240,8 +1240,9 @@
   var STORAGE_KEY = 'claw_machine_v2_state';
   var ADMIN_KEY   = 'claw_machine_v2_admin';
   var LEGACY_KEY  = 'claw_machine_sion_v1';
-  /* 🔐 관리자 기본 PIN — 화면에는 절대 표시하지 않음 (시온 생일 12-17) */
-  var DEFAULT_PIN = '1217';
+  /* 🔐 관리자 PIN — Supabase 서버(claw_admin_config.pin_hash)에만 저장.
+     클라이언트에 기본 PIN을 하드코딩하지 않고, 서버 검증(claw_verify_admin) 성공 시에만 패널을 열어요. */
+  var PIN_VERIFIED_KEY = 'claw_pin_verified_v1';
 
   /* =========================================================
      1. CATALOG — 인형 & 열쇠 & 사물함 한정 상품
@@ -1341,7 +1342,6 @@
     TYPES.forEach(function(t){ wp[t.id] = t.weight; });
     KEY_TIERS.forEach(function(t){ wk[t.id] = t.weight; });
     return {
-      pin: DEFAULT_PIN,
       appVersion: 'v2.0',
       costPerPlay: 1,
       refillAmount: 10,
@@ -1395,7 +1395,7 @@
       if(!isPlainObj(adminCfg.strength[m])) adminCfg.strength[m] = Object.assign(clone(PRESETS[m].normal), { preset:'normal' });
       if(!adminCfg.strength[m].preset) adminCfg.strength[m].preset = 'custom';
     });
-    if(typeof adminCfg.pin !== 'string' || !/^\d{4}$/.test(adminCfg.pin)) adminCfg.pin = DEFAULT_PIN;
+    delete adminCfg.pin; /* 🔐 PIN은 서버에만 저장 — 예전 localStorage에 남은 평문 PIN·기본값은 버려요 */
     if(!isPlainObj(adminCfg.notice)) adminCfg.notice = { on:false, text:'' };
     if(!Array.isArray(adminCfg.updates)) adminCfg.updates = [];
     if(typeof adminCfg.appVersion !== 'string') adminCfg.appVersion = 'v2.0';
@@ -1410,9 +1410,24 @@
       adminCfg.refillV2 = true;
     }
     adminCfg.infiniteCoins = !!adminCfg.infiniteCoins;
+    saveAdmin(); /* 예전 버전이 localStorage에 남긴 평문 PIN 등을 즉시 정리 */
   }
   function saveAdmin(){
     try{ localStorage.setItem(ADMIN_KEY, JSON.stringify(adminCfg)); }catch(e){}
+  }
+  /* 🔐 PIN 로컬 폴백 — 서버 인증에 성공한 PIN의 해시만 저장해요(평문 PIN 저장 안 함) */
+  function pinDigest(pin){
+    var s = 'claw:' + String(pin || '');
+    var h = 0x811c9dc5, h2 = 0x1000193, i;
+    for(i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0; }
+    for(i = s.length - 1; i >= 0; i--){ h2 = Math.imul(h2 ^ s.charCodeAt(i), 16777619) >>> 0; }
+    return ('00000000' + h.toString(16)).slice(-8) + ('00000000' + h2.toString(16)).slice(-8);
+  }
+  function saveLocalVerified(pin){
+    try{ localStorage.setItem(PIN_VERIFIED_KEY, JSON.stringify({ d: pinDigest(pin), at: Date.now() })); }catch(e){}
+  }
+  function getLocalVerifiedDigest(){
+    try{ var o = JSON.parse(localStorage.getItem(PIN_VERIFIED_KEY) || 'null'); return (o && typeof o.d === 'string') ? o.d : ''; }catch(e){ return ''; }
   }
   function phys(){ return adminCfg.physics; }
 
@@ -4803,19 +4818,49 @@
   document.getElementById('pinSaveBtn').addEventListener('click', function(){
     var v = document.getElementById('newPinIn').value.trim();
     if(!/^\d{4}$/.test(v)){ toast('PIN은 숫자 4자리로 정해 줘', 1400); return; }
-    var oldPin = adminCfg.pin;
-    adminCfg.pin = v; saveAdmin();
-    document.getElementById('newPinIn').value = '';
-    if(typeof CLAW_GLOBAL !== 'undefined'){
-      CLAW_GLOBAL.pin = v;
-      CLAW_GLOBAL.changePin(oldPin, v).then(function(r){
-        if(r && r.ok){ CLAW_GLOBAL.verified = true; CLAW_GLOBAL.refreshPanel(); toast('🔐 관리자 PIN 변경 완료! 전섭 PIN도 함께 바꼈어요', 1500); }
-        else if(r && (r.error === 'bad_pin' || r.error === 'locked')){ toast('🔐 이 기기 PIN은 바꿨어요. 전섭 PIN은 서버와 달라 못 바꿨어요', 2000); }
-        else { toast('🔐 관리자 PIN 변경 완료! (오프라인 — 전섭 PIN은 그대로)', 1500); }
-      });
-    } else {
-      toast('🔐 관리자 PIN 변경 완료!', 1200);
+    if(typeof CLAW_GLOBAL === 'undefined' || CLAW_GLOBAL.mode !== 'cloud' || !CLAW_GLOBAL.db){
+      toast('🌐 인터넷 연결 후 전섭 서버 PIN을 바꿀 수 있어요', 2000);
+      return;
     }
+    var oldPin = String(CLAW_GLOBAL.pin || '');
+    if(!/^\d{4}$/.test(oldPin)){
+      toast('🔐 먼저 관리자 PIN으로 다시 인증해 줘', 1800);
+      return;
+    }
+    var btn = this;
+    if(btn.disabled) return;
+    btn.disabled = true;
+    /* ✅ claw_admin_set_pin 서버 성공 시에만 세션 PIN을 새 값으로 바꿔요. 실패(bad_pin/locked/network)하면 절대 덮어쓰지 않아요 */
+    CLAW_GLOBAL.changePin(oldPin, v).then(function(r){
+      btn.disabled = false;
+      if(r && r.ok){
+        CLAW_GLOBAL.pin = v;
+        CLAW_GLOBAL.verified = true;
+        saveLocalVerified(v);
+        document.getElementById('newPinIn').value = '';
+        CLAW_GLOBAL.refreshPanel();
+        toast('🔐 전섭 PIN 변경 완료! 이제 모든 기기에서 새 PIN으로 열려요', 1800);
+        return;
+      }
+      var err = (r && r.error) || 'unknown';
+      if(err === 'bad_pin'){
+        CLAW_GLOBAL.verified = false; CLAW_GLOBAL.pin = '';
+        CLAW_GLOBAL.refreshPanel();
+        toast('🔐 현재 PIN이 서버와 달라 못 바꿨어요. 패널을 닫고 새 PIN으로 다시 인증해 줘', 2400);
+      } else if(err === 'locked'){
+        CLAW_GLOBAL.verified = false; CLAW_GLOBAL.pin = '';
+        CLAW_GLOBAL.refreshPanel();
+        toast('🔐 PIN을 5회 틀려 60초 잠겼어요. 잠시 뒤 다시 시도해 줘', 2200);
+      } else if(err === 'bad_format'){
+        toast('PIN은 숫자 4자리로 정해 줘', 1400);
+      } else if(err === 'no_config'){
+        toast('⚠️ 서버에 PIN 설정이 없어요 — supabase_claw_global.sql을 실행해 줘', 2400);
+      } else if(err === 'network'){
+        toast('🌐 네트워크 오류로 PIN을 못 바꿨어요. 잠시 뒤 다시 시도해 줘', 2200);
+      } else {
+        toast('🔐 PIN을 바꾸지 못했어요: ' + err, 2000);
+      }
+    });
   });
   document.getElementById('exportBtn').addEventListener('click', function(){
     document.getElementById('ioBox').value = JSON.stringify(adminCfg, null, 2);
@@ -4847,10 +4892,9 @@
     try{
       var d = JSON.parse(txt);
       if(!isPlainObj(d)) throw new Error('not object');
-      var pin = adminCfg.pin;
       adminCfg = defaultAdminCfg();
       deepMerge(adminCfg, d);
-      if(!/^\d{4}$/.test(adminCfg.pin || '')) adminCfg.pin = pin;
+      delete adminCfg.pin; /* PIN은 JSON으로 가져오지 않아요 — 서버 PIN만 사용 */
       loadAdminMerge();
       saveAdmin();
       layout(); applyModeChrome(); applyNotice(); applyVersion(); updateRefillLabel();
@@ -4979,8 +5023,8 @@
     renderPinDots();
     if(pinBuf.length === 4) setTimeout(checkPin, 140);
   }
-  function pinFail(){
-    pinMsg.textContent = 'PIN이 맞지 않아! 다시 입력해 줘';
+  function pinFailWith(msg){
+    pinMsg.textContent = msg;
     pinCard.classList.remove('shake');
     void pinCard.offsetWidth;
     pinCard.classList.add('shake');
@@ -4988,32 +5032,67 @@
     pinBuf = '';
     renderPinDots();
   }
-  function grantAdmin(pin){
+  function pinFail(){ pinFailWith('PIN이 맞지 않아! 다시 입력해 줘'); }
+  var pinChecking = false;
+  function grantAdmin(pin, opts){
+    opts = opts || {};
     pinOpen = false;
     pinModal.classList.remove('open');
     adminUnlocked = true;
     pinBuf = '';
+    pinMsg.textContent = '';
     if(typeof CLAW_GLOBAL !== 'undefined'){
       CLAW_GLOBAL.pin = String(pin || '');
-      if(CLAW_GLOBAL.mode === 'cloud'){
-        CLAW_GLOBAL.verifyAdmin(CLAW_GLOBAL.pin).then(function(){ CLAW_GLOBAL.refreshPanel(); });
-      }
+      CLAW_GLOBAL.verified = !!opts.serverVerified;
+      CLAW_GLOBAL.refreshPanel();
     }
     openAdminPanel();
-    Sound.coin();
+    if(opts.offline){
+      toast('📴 오프라인 — 마지막으로 서버 인증한 PIN으로 열었어요. 전섭 변경은 인터넷 연결 후에 돼요.', 2200);
+    } else {
+      Sound.coin();
+    }
   }
   function checkPin(){
-    if(pinBuf.length !== 4) return;
+    if(pinBuf.length !== 4 || pinChecking) return;
     var entered = pinBuf;
-    if(entered === adminCfg.pin){ grantAdmin(entered); return; }
-    if(typeof CLAW_GLOBAL !== 'undefined' && CLAW_GLOBAL.mode === 'cloud' && CLAW_GLOBAL.db){
-      CLAW_GLOBAL.verifyAdmin(entered).then(function(ok){
-        if(ok){ adminCfg.pin = entered; saveAdmin(); if(pinOpen) grantAdmin(entered); }
-        else if(pinOpen){ pinFail(); }
+    var G = (typeof CLAW_GLOBAL !== 'undefined') ? CLAW_GLOBAL : null;
+
+    /* ☁️ 전섭 연결(cloud): Supabase claw_verify_admin 성공 시에만 열어요.
+       하드코딩 기본값·localStorage 옛 PIN·adminCfg.pin 비교로는 절대 열지 않아요. */
+    if(G && G.mode === 'cloud' && G.db){
+      pinChecking = true;
+      pinMsg.textContent = '🌐 서버 PIN 확인 중…';
+      G.verifyAdmin(entered).then(function(res){
+        pinChecking = false;
+        if(res && res.ok){
+          saveLocalVerified(entered);
+          if(pinOpen) grantAdmin(entered, { serverVerified: true });
+          return;
+        }
+        var err = (res && res.error) || 'bad_pin';
+        if(pinOpen){
+          if(err === 'network') pinFailWith('🌐 서버 확인 실패 — 인터넷 연결을 확인하고 다시 시도해 줘');
+          else pinFailWith('PIN이 맞지 않아! 다시 입력해 줘');
+        }
       });
       return;
     }
-    pinFail();
+
+    /* ⏳ 아직 서버 연결 확인 중 */
+    if(G && (G.mode === 'init' || G.connecting)){
+      pinFailWith('🌐 전섭 서버 연결 확인 중… 잠시 후 다시 입력해 줘');
+      return;
+    }
+
+    /* 📴 오프라인(local): 이 브라우저에서 마지막으로 서버 인증에 성공한 PIN과 같을 때만 허용 */
+    var digest = getLocalVerifiedDigest();
+    if(digest && digest === pinDigest(entered)){
+      grantAdmin(entered, { serverVerified: false, offline: true });
+      return;
+    }
+    if(!digest) pinFailWith('📴 오프라인 상태야 — 인터넷 연결 후 인증해 주세요');
+    else pinFailWith('PIN이 맞지 않아! 다시 입력해 줘');
   }
   document.getElementById('pinPad').addEventListener('click', function(e){
     var b = e.target.closest('.pin-key'); if(!b) return;
@@ -5793,9 +5872,8 @@
     },
 
     doLocalReset: function(){
-      var pin = adminCfg.pin;
       adminCfg = defaultAdminCfg();
-      adminCfg.pin = pin;
+      delete adminCfg.pin;
       saveAdmin();
       this.effects = {}; this.boost = null;
       abuse.godUntil = 0; abuse.rave = false; abuse.jackpot = 1; abuse.zeroG = false; abuse.slow = false;
@@ -5828,7 +5906,8 @@
         return { ok: false, error: 'local' };
       }
       var self = this;
-      var pin = this.pin || adminCfg.pin;
+      var pin = this.pin;
+      if(!/^\d{4}$/.test(String(pin || ''))){ this.publishFail('관리자 PIN 인증이 필요해요 — 패널을 닫고 PIN을 다시 입력해 줘'); return { ok: false, error: 'unverified' }; }
       try{
         this.db.rpc('claw_admin_push_event', { p_pin: String(pin), p_kind: kind, p_payload: p, p_sender: '어드민' }).then(function(res){
           var data = res && res.data, error = res && res.error;
@@ -5839,8 +5918,8 @@
             self.refreshPanel(); return;
           }
           var err = (data && data.error) || 'unknown';
-          if(err === 'locked') self.publishFail('전섭 관리자 PIN이 5회 틀려 60초 잠겼어요.');
-          else if(err === 'bad_pin') self.publishFail('전섭 관리자 PIN이 서버와 달라요 — 기본 1217, 바꿨다면 새 PIN으로 다시 인증해 주세요.');
+          if(err === 'locked'){ self.verified = false; self.pin = ''; self.publishFail('전섭 관리자 PIN이 5회 틀려 60초 잠겼어요.'); }
+          else if(err === 'bad_pin'){ self.verified = false; self.pin = ''; self.publishFail('전섭 관리자 PIN이 서버와 달라요 — 패널을 닫고 새 PIN으로 다시 인증해 주세요.'); }
           else self.publishFail('전섭 발행 실패: ' + err);
         }).catch(function(){ self.publishFail('전섭 네트워크 오류로 이 화면에만 적용됐어요.'); });
       }catch(e){ this.publishFail('전섭 발행 실패'); }
@@ -5863,7 +5942,8 @@
       if(!patch) return;
       if(!this.syncOn || this.mode !== 'cloud' || !this.db) return;
       var self = this;
-      var pin = this.pin || adminCfg.pin;
+      var pin = this.pin;
+      if(!/^\d{4}$/.test(String(pin || ''))){ this.publishFail('관리자 PIN 인증이 필요해요 — 패널을 닫고 PIN을 다시 입력해 줘'); return; }
       try{
         this.db.rpc('claw_admin_set_state', { p_pin: String(pin), p_patch: patch, p_sender: '어드민' }).then(function(res){
           var data = res && res.data, error = res && res.error;
@@ -5874,34 +5954,47 @@
             self.refreshPanel(); return;
           }
           var err = (data && data.error) || 'unknown';
-          if(err === 'locked') self.publishFail('전섭 관리자 PIN이 5회 틀려 60초 잠겼어요.');
-          else if(err === 'bad_pin') self.publishFail('전섭 관리자 PIN이 서버와 달라요 — 기본 1217, 바꿨다면 새 PIN으로 다시 인증해 주세요.');
+          if(err === 'locked'){ self.verified = false; self.pin = ''; self.publishFail('전섭 관리자 PIN이 5회 틀려 60초 잠겼어요.'); }
+          else if(err === 'bad_pin'){ self.verified = false; self.pin = ''; self.publishFail('전섭 관리자 PIN이 서버와 달라요 — 패널을 닫고 새 PIN으로 다시 인증해 주세요.'); }
           else self.publishFail('전섭 설정 저장 실패: ' + err);
         }).catch(function(){ self.publishFail('전섭 네트워크 오류로 이 화면에만 저장됐어요.'); });
       }catch(e){ this.publishFail('전섭 설정 저장 실패'); }
     },
 
+    /* 🔐 서버 PIN 검증 — 반환: { ok:true } / { ok:false, error:'bad_pin'|'network'|'offline' }
+       (성공했을 때만 세션 PIN(this.pin)을 보관해요) */
     verifyAdmin: function(pin){
       var self = this;
-      this.pin = String(pin || '').trim();
-      if(this.mode !== 'cloud' || !this.db){ this.verified = false; this.refreshPanel(); return Promise.resolve(false); }
+      var attempt = String(pin || '').trim();
+      if(this.mode !== 'cloud' || !this.db){ this.verified = false; this.refreshPanel(); return Promise.resolve({ ok:false, error:'offline' }); }
       try{
-        return this.db.rpc('claw_verify_admin', { p_pin: this.pin }).then(function(res){
-          self.verified = !(res && res.error) && !!(res && res.data);
+        return this.db.rpc('claw_verify_admin', { p_pin: attempt }).then(function(res){
+          if(res && res.error){ self.verified = false; self.pin = ''; self.refreshPanel(); return { ok:false, error:'network' }; }
+          var ok = !!(res && res.data);
+          if(ok){ self.pin = attempt; self.verified = true; }
+          else { self.pin = ''; self.verified = false; }
           self.refreshPanel();
-          return self.verified;
-        }).catch(function(){ self.verified = false; self.refreshPanel(); return false; });
-      }catch(e){ this.verified = false; this.refreshPanel(); return Promise.resolve(false); }
+          return ok ? { ok:true } : { ok:false, error:'bad_pin' };
+        }).catch(function(){ self.verified = false; self.pin = ''; self.refreshPanel(); return { ok:false, error:'network' }; });
+      }catch(e){ this.verified = false; this.pin = ''; this.refreshPanel(); return Promise.resolve({ ok:false, error:'network' }); }
     },
 
+    /* 🔐 전섭 PIN 변경 — 서버 claw_admin_set_pin 이 ok:true 일 때만 this.pin을 새 PIN으로 바꿔요.
+       실패(bad_pin/locked/network...)하면 절대 로컬 PIN을 덮어쓰지 않아요. */
     changePin: function(oldPin, newPin){
       var self = this;
       if(this.mode !== 'cloud' || !this.db) return Promise.resolve({ ok: false, error: 'local' });
       try{
         return this.db.rpc('claw_admin_set_pin', { p_old: String(oldPin), p_new: String(newPin) }).then(function(res){
-          if(res && res.error) return { ok: false, error: res.error.message || res.error.code };
-          if(res && res.data && res.data.ok){ self.pin = String(newPin); return { ok: true }; }
-          return { ok: false, error: (res && res.data && res.data.error) || 'unknown' };
+          if(res && res.error) return { ok: false, error: 'network' };
+          if(res && res.data && res.data.ok){
+            self.pin = String(newPin);
+            self.verified = true;
+            return { ok: true };
+          }
+          var err = (res && res.data && res.data.error) || 'unknown';
+          if(err === 'bad_pin' || err === 'locked'){ self.pin = ''; self.verified = false; }
+          return { ok: false, error: err };
         }).catch(function(){ return { ok: false, error: 'network' }; });
       }catch(e){ return Promise.resolve({ ok: false, error: 'network' }); }
     },
